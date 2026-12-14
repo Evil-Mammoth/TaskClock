@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.evilmammoth.taskclock",
+  "appName": "TaskClock",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#111316"
+  }
+}
