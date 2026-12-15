@@ -66,7 +66,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v2.0.${{ github.run_number }}
-          name: Simmer 2.0.${{ github.run_number }}${{ github.ref != 'refs/heads/main' && ' (v2 test build)' || '' }}
+          name: Simmer 2.0.${{ github.run_number }}${{ github.ref != 'refs/heads/main' && ' (v2 test build)' || ' (v2, stable)' }}
           # v2 test builds from the v2 branch are marked as pre-releases
           prerelease: ${{ github.ref != 'refs/heads/main' }}
           make_latest: ${{ github.ref == 'refs/heads/main' }}

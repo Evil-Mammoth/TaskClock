@@ -17,6 +17,10 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
 main{max-width:640px;margin:0 auto;padding:16px 14px calc(170px + env(safe-area-inset-bottom))}
 h1{font-size:34px;line-height:1.05;margin:8px 0 4px;font-weight:700;letter-spacing:-.02em}
+/* the Simmer title burns: a fire gradient that flows left to right through the letters */
+h1.flame{background:linear-gradient(90deg,#b91c1c,#ef4444,#f97316,#fbbf24,#f97316,#ef4444,#b91c1c);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:flame 3s linear infinite;width:max-content}
+@keyframes flame{from{background-position:200% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){h1.flame{animation:none}}
 .tag{margin:2px 0 6px;font-weight:600;font-size:17px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.tag span{color:var(--mute);font-weight:400;font-size:14px}
 .sub{color:var(--mute);margin:0 0 14px;font-size:15px}
 .sub b{color:#e5484d}
@@ -149,7 +153,7 @@ main>h1,main>.tag,main>.sub{padding-right:92px}
 </style>
 </head>
 <body>
-<main id="main"><h1>Simmer</h1><p class="sub">Loading your tasks…</p></main>
+<main id="main"><h1 class="flame">Simmer</h1><p class="sub">Loading your tasks…</p></main>
 <button class="fab" id="fab">+ Add</button>
 <div id="pot" role="img" aria-label="Pot buddy"><div id="potSay" role="status"></div><svg viewBox="0 0 100 112" aria-hidden="true"><defs><linearGradient id="potG" x1="0" x2="1"><stop offset="0" stop-color="#c3ccd6"/><stop offset=".55" stop-color="#97a3b1"/><stop offset="1" stop-color="#66727f"/></linearGradient><clipPath id="potC"><path d="M14 44H86V76Q86 92 70 92H30Q14 92 14 76Z"/></clipPath></defs>
 <g id="potM" class="m0"><g class="bob">
@@ -339,7 +343,7 @@ function render(){
     const worst=Math.max(-1,...all.filter(t=>t.freq!=='oneoff').map(t=>st(t).over?st(t).lvl:-1));
     const mood=worst>=3?'boil':worst>=1?'hot':'warm';
     const sub=all.length?(over?`<b>${over} overdue</b>. ${pick(Q[mood],day()+mood)} Hold a bar to turn down the heat.`:pick(Q.calm)):'Nothing on the stove yet. Tap + Add to put something on.';
-    h=`<h1>Simmer</h1><p class="tag">What's cooking today<span>${new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</span></p><p class="sub">${sub}</p>${banner}`;
+    h=`<h1 class="flame">Simmer</h1><p class="tag">What's cooking today<span>${new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</span></p><p class="sub">${sub}</p>${banner}`;
     for(const f of ['daily','weekly','monthly']){
       const ts=list(f);if(!ts.length)continue;
       const top=ts.filter(t=>['over','todo'].includes(st(t).sec)).sort(byUrg).slice(0,3);
