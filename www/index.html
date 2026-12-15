@@ -12,7 +12,19 @@
 @font-face{font-family:Rubik;font-weight:700;font-display:swap;src:url(fonts/rubik-latin-700-normal.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#eef0f3,#111316);--card:light-dark(#fff,#1b1e22);--ink:light-dark(#14161a,#eceef1);--mute:light-dark(#5b616b,#9aa1ab);--line:light-dark(#d4d8de,#2b2f35);--track:#262a31;--go:#22c55e}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+/* kitchen themes: each one swaps the page colours and adds a faint background pattern */
+:root[data-theme=butcher]{--bg:light-dark(#efe2cf,#241a13);--card:light-dark(#fffaf2,#35281e);--ink:light-dark(#2b1d12,#f5ebdd);--mute:light-dark(#7a6650,#bfa88d);--line:light-dark(#e0cfb5,#4d3a2b);--pat:repeating-linear-gradient(90deg,rgb(140 90 40/.07) 0 2px,transparent 2px 46px),repeating-linear-gradient(90deg,rgb(140 90 40/.05) 0 1px,transparent 1px 17px)}
+:root[data-theme=tile]{--bg:light-dark(#e6f0f1,#111c1d);--card:light-dark(#fff,#192829);--ink:light-dark(#10292b,#e4f1f2);--mute:light-dark(#557173,#93afb1);--line:light-dark(#c9dcde,#284042);--pat:linear-gradient(rgb(80 130 135/.14) 1.5px,transparent 1.5px) 0 0/32px 32px,linear-gradient(90deg,rgb(80 130 135/.14) 1.5px,transparent 1.5px) 0 0/32px 32px}
+:root[data-theme=diner]{--bg:light-dark(#fdebe7,#231314);--card:light-dark(#fff,#341c1d);--ink:light-dark(#2d1112,#f8e6e4);--mute:light-dark(#8a5b58,#c39b97);--line:light-dark(#f2c9c1,#4e2b2c);--pat:repeating-linear-gradient(0deg,rgb(229 72 77/.07) 0 20px,transparent 20px 40px),repeating-linear-gradient(90deg,rgb(229 72 77/.07) 0 20px,transparent 20px 40px)}
+:root[data-theme=mint]{--bg:light-dark(#e2f4ea,#0f1d16);--card:light-dark(#fbfffd,#17291f);--ink:light-dark(#0f2a1b,#e2f3e9);--mute:light-dark(#4f7462,#8fb3a0);--line:light-dark(#c4e3d2,#25402f);--pat:radial-gradient(rgb(34 160 90/.12) 1.5px,transparent 1.6px) 0 0/22px 22px}
+:root[data-theme=iron]{--bg:light-dark(#d8d5d1,#0c0c0d);--card:light-dark(#f3f1ee,#1a1a1c);--ink:light-dark(#1c1b1a,#ecebe9);--mute:light-dark(#62605c,#9c9a96);--line:light-dark(#c2beb8,#2e2e31);--pat:radial-gradient(rgb(0 0 0/.07) 1px,transparent 1.2px) 0 0/9px 9px,radial-gradient(rgb(255 255 255/.05) 1px,transparent 1.2px) 4px 5px/13px 13px}
+body{background-image:var(--pat,none);background-attachment:fixed}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.themes button{border:2px solid var(--line);border-radius:14px;padding:0;overflow:hidden;background:none;font:inherit;color:var(--ink);cursor:pointer}
+.themes button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.themes .sw{display:block;height:54px;position:relative}.themes .sw i{position:absolute;left:10px;right:10px;bottom:9px;height:14px;border-radius:7px}
+.themes b{display:block;font-size:13px;font-weight:600;padding:5px 2px;background:var(--card)}
+body{margin:0;background-color:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
 main{max-width:640px;margin:0 auto;padding:16px 14px calc(170px + env(safe-area-inset-bottom))}
@@ -372,6 +384,12 @@ const day=()=>new Date().toDateString();
 const pick=(a,seed=day())=>{let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))|0;return a[Math.abs(h)%a.length]};
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 
+/* ---------- themes ---------- */
+/* [key, name, preview background, preview card, preview pattern] (previews are the light versions) */
+const THEMES=[['steel','Steel','#eef0f3','#fff',''],['butcher','Butcher block','#efe2cf','#fffaf2','repeating-linear-gradient(90deg,rgb(140 90 40/.12) 0 2px,transparent 2px 14px)'],['tile','Kitchen tile','#e6f0f1','#fff','linear-gradient(rgb(80 130 135/.25) 1.5px,transparent 1.5px) 0 0/14px 14px,linear-gradient(90deg,rgb(80 130 135/.25) 1.5px,transparent 1.5px) 0 0/14px 14px'],['diner','Diner','#fdebe7','#fff','repeating-linear-gradient(0deg,rgb(229 72 77/.12) 0 8px,transparent 8px 16px),repeating-linear-gradient(90deg,rgb(229 72 77/.12) 0 8px,transparent 8px 16px)'],['mint','Mint','#e2f4ea','#fbfffd','radial-gradient(rgb(34 160 90/.25) 1.5px,transparent 1.6px) 0 0/10px 10px'],['iron','Cast iron','#2a2a2c','#3a3a3d','radial-gradient(rgb(255 255 255/.12) 1px,transparent 1.2px) 0 0/6px 6px']];
+function applyTheme(){const r=document.documentElement;if(cfg.theme)r.dataset.theme=cfg.theme;else delete r.dataset.theme;r.style.colorScheme=cfg.mode==='light'?'light':cfg.mode==='dark'?'dark':'light dark'}
+applyTheme();
+
 /* ---------- stats ---------- */
 const dayKey=ms=>{const d=new Date(ms);return d.getFullYear()*10000+d.getMonth()*100+d.getDate()};
 /* on time = each completion came before the task was due, counting from the completion before it */
@@ -428,6 +446,7 @@ function sections(){return Object.values(tasks).map(t=>t.id+st(t).sec+(t.done?1:
 
 function render(){
   if(holding)return;
+  applyTheme();
   sig=sections();
   const all=list(),over=all.filter(t=>t.freq!=='oneoff'&&st(t).over).length;
   let h='';
@@ -467,6 +486,7 @@ function render(){
     h=`<h1>Settings</h1><p class="sub">Everything is saved on this phone. No account, no internet needed.</p>`;
     h+=`<div class="card"><h3>Pause everything</h3><p>Sick or on vacation? Turn off all the burners and freeze every clock. When you resume, they pick up where they stopped.</p>${cfg.pausedAt?`<p>Paused since ${new Date(cfg.pausedAt).toLocaleString()}.</p><button class="btn" data-act="resumeAll">Resume all clocks</button>`:`<button class="btn" data-act="pauseAll">Pause all clocks</button>`}</div>`;
     h+=`<div class="card"><h3>Reset all clocks</h3><p>Start every daily, weekly and monthly task fresh from now, without counting it as done. Use this after a long break.</p>${confirmReset?`<div class="btns"><button class="btn warn" data-act="resetAll">Yes, reset all</button><button class="btn ghost" data-act="noReset">Cancel</button></div>`:`<button class="btn ghost" data-act="askReset">Reset all clocks</button>`}</div>`;
+    h+=`<div class="card"><h3>Look</h3><p>Pick a kitchen and light or dark.</p><div class="seg" style="margin-top:10px">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button type="button" data-act="mode" data-v="${k}" aria-pressed="${(cfg.mode||'auto')===k}">${l}</button>`).join('')}</div><div class="themes">${THEMES.map(([k,l,bg,card,pat])=>`<button type="button" data-act="theme" data-v="${k}" aria-pressed="${(cfg.theme||'steel')===k}"><span class="sw" style="background:${pat?pat+',':''}${bg}"><i style="background:${card}"></i></span><b>${l}</b></button>`).join('')}</div></div>`;
     h+=`<div class="card"><div class="sw"><h3>Vibration</h3><button class="btn ${cfg.buzz===false?'':'ghost'}" style="width:auto;padding:0 16px" data-act="buzzToggle">${cfg.buzz===false?'Turn on':'Turn off'}</button></div><p>${cfg.buzz===false?'Off. No buzzing.':'On. A small buzz when you switch pages and when a task pops.'}</p></div>`;
     h+=`<div class="card"><div class="sw"><h3>${esc(potName())}</h3><button class="btn ${cfg.pot===false?'':'ghost'}" style="width:auto;padding:0 16px" data-act="potToggle">${cfg.pot===false?'Show him':'Hide him'}</button></div><p>The little pot in the top corner. He's calm when a page is all done, and gets more stressed and bubbly the more it's left undone. Tap him to hear how he's doing. He earns a chef's hat and more as you keep using Simmer. See Stats for his level.</p><label style="display:block;margin-top:10px"><span class="cap">His name</span><input class="inp" id="potName" maxlength="20" placeholder="Pot buddy" value="${esc(cfg.potName||'')}" enterkeyhint="done" autocomplete="off"></label></div>`;
     h+=`<div class="card"><h3>Done sound</h3><p>Plays when you finish a task.</p><select class="inp" id="snd">${Object.entries(SOUNDS).map(([k,v])=>`<option value="${k}" ${(cfg.sound||'pop')===k?'selected':''}>${v}</option>`).join('')}${soundData?`<option value="custom" ${cfg.sound==='custom'?'selected':''}>Your sound: ${esc(cfg.soundName||'uploaded')}</option>`:''}</select><div class="btns"><button class="btn ghost" data-act="testSnd">Play it</button><button class="btn ghost" data-act="pickSnd">Upload a sound</button></div><p style="margin-top:8px">Upload an MP3, OGG or other sound file from your phone, up to 2 MB. Short clips work best.</p><input type="file" id="sndFile" accept="audio/*,.mp3,.ogg,.wav,.m4a" hidden></div>`;
@@ -823,6 +843,8 @@ $('main').addEventListener('click',async e=>{
   if(act==='histDel'){const t=tasks[a.dataset.id];if(t){const prev={...t};remove(t.id);flash(`Removed ${t.name} from history`,()=>save(prev))}}
   if(act==='stats')goTab('stats');
   if(act==='home')goTab('home');
+  if(act==='theme'){cfg={...cfg,theme:a.dataset.v==='steel'?null:a.dataset.v};applyTheme();saveCfg()}
+  if(act==='mode'){cfg={...cfg,mode:a.dataset.v==='auto'?null:a.dataset.v};applyTheme();saveCfg()}
   if(act==='histAsk'){confirmClear=true;render()}
   if(act==='histNo'){confirmClear=false;render()}
   if(act==='histClear'){const gone=Object.values(tasks).filter(t=>t.freq==='oneoff'&&t.done);for(const t of gone)delete tasks[t.id];confirmClear=false;cache();render();flash(`History cleared (${gone.length})`,()=>{for(const t of gone)tasks[t.id]=t;cache();render()})}

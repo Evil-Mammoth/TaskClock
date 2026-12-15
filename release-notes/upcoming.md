@@ -17,6 +17,7 @@
 - **Name your pot buddy.** In Settings, type a name under his card. He'll go by that name in Settings, on Stats, and when he levels up.
 - **Your pot buddy says hi.** When you open Simmer, or come back to it after a few minutes, he greets you with a quip that matches how things are going. When everything's calm he's relaxed, when tasks pile up he panics, and when you've been away a while he's dusty and missed you.
 - **The + Add button is now a stove knob.** Tap it and the knob turns, the burner lights with a little flame, and the new task sheet slides up.
+- **Themes (first try).** In Settings, under **Look**, pick one of six kitchens: Steel (the usual look), Butcher block, Kitchen tile, Diner, Mint or Cast iron. You can also choose **Auto** (match your phone), **Light** or **Dark**. Each theme changes the background, cards and text colours, and adds a faint pattern behind everything.
 
 ---
 **To install:** download **Simmer.apk** below on your Android phone, open it, and tap Install. Installing over an older version keeps your tasks. If the installer gets stuck on "Installing…", restart your phone and try again.
