@@ -259,7 +259,7 @@ const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const LS='taskclock.v2',TABK='taskclock.tab';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let tasks={},cfg={pausedAt:null},tab='home',editing=null,draft=null,undo=null,tT=null,holding=null,sig='',confirmReset=false,confirmClear=false,confirmStats=false,setTab='look',backup=null,upd={msg:''};
+let tasks={},cfg={pausedAt:null},tab='home',editing=null,draft=null,undo=null,tT=null,holding=null,sig='',confirmReset=false,confirmClear=false,confirmStats=false,setTab='info',backup=null,upd={msg:''};
 
 /* ---------- on-phone storage ----------
    Saved twice on the phone: in Android's app storage (Capacitor Preferences),
@@ -545,7 +545,7 @@ function render(){
     C.close=`<div class="card"><h3>Close Simmer completely</h3><p>Fully shuts the app down, not just to the background, and takes it off your recent apps. Your tasks are saved first.</p><button class="btn ghost" data-act="quitApp">Close Simmer</button></div>`;
     C.about=`<div class="card"><h3>About</h3><p>Simmer version <b id="ver">${esc(appVer||'…')}</b></p><button class="btn ghost" data-act="checkUpd">Check for updates</button><div id="upd" style="margin-top:8px">${updHtml()}</div></div>`;
     C.colours=`<div class="card"><h3>How the colours work</h3><div class="legend">${[0,.25,.5,.75].map(r=>`<span style="background:hsl(${135-80*r} 72% 42%)"></span>`).join('')}<span style="background:hsl(46 95% 46%)"></span><span style="background:hsl(26 95% 50%)"></span><span style="background:hsl(4 82% 50%)"></span><span style="background:hsl(354 85% 38%)"></span></div><div class="lgl"><span>Simmering</span><span>Bubbling</span><span>Boiling over</span></div><p style="margin-top:10px">Bars drain from green toward yellow until due. Once overdue they step to orange and red: a daily task every day, a weekly task every two days, a monthly task every week.</p></div>`;
-    const ST=[['look','🎨','Look',['look','pot']],['sound','🔊','Sounds',['snd','knob','vib']],['clocks','⏱️','Clocks',['starter','pause','resetc']],['data','💾','Data',['auto','copy','stats']],['info','ℹ️','Info',['about','colours','close']]];
+    const ST=[['info','ℹ️','Info',['about','colours','close']],['look','🎨','Look',['look','pot']],['sound','🔊','Sounds',['snd','knob','vib']],['clocks','⏱️','Clocks',['starter','pause','resetc']],['data','💾','Data',['auto','copy','stats']]];
     const cur=ST.find(x=>x[0]===setTab)||ST[0];
     h+=`<div class="stabs" role="tablist">${ST.map(([k,ic,l])=>`<button role="tab" data-act="stab" data-v="${k}" aria-selected="${k===cur[0]}"><span>${ic}</span>${l}</button>`).join('')}</div>`;
     h+=`<div role="tabpanel">${cur[3].map(c=>C[c]).join('')}</div>`;

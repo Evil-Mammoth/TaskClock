@@ -21,7 +21,7 @@
 - **Themes (first try).** In Settings, open the **Look** tab and pick one of six kitchens: Steel (the usual look), Butcher block, Kitchen tile, Diner, Mint or Cast iron. You can also choose **Auto** (match your phone), **Light** or **Dark**. Each theme changes the background, cards and text colours, and adds a faint pattern behind everything.
 - **Pot buddy fixes things in Settings.** On the Settings page he holds a little wrench, and on the Chopping Block he holds a kitchen knife.
 - **Reset stats.** In Settings, **Reset stats** sets streaks, best streaks, times done, on-time rates and the Stats calendar back to zero. It asks first and has Undo. Your tasks, their clocks and your pot buddy's level stay as they are.
-- **Tidier Settings.** Settings now has tabs along the top: **Look** (theme and pot buddy), **Sounds** (done sound, stove knob sound, vibration), **Clocks** (pause and reset), **Data** (backups and reset stats) and **Info** (version, updates and help). The stove knob is hidden on the Settings page.
+- **Tidier Settings.** Settings now has tabs along the top: **Info** (version, updates and help, shown first), **Look** (theme and pot buddy), **Sounds** (done sound, stove knob sound, vibration), **Clocks** (starter tasks, pause and reset) and **Data** (backups and reset stats). The stove knob is hidden on the Settings page.
 - **Starter tasks.** Not sure what to add? Tap **Pick from ideas** on an empty Home screen, or go to Settings and open the **Clocks** tab. You'll see a list of common daily, weekly and monthly chores, with the usual ones already ticked. Untick what doesn't fit, tap **Add**, and they all go on at once with fresh clocks. Anything you already have is greyed out.
 
 ---
