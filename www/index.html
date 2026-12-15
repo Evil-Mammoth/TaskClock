@@ -252,7 +252,7 @@ const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const LS='taskclock.v2',TABK='taskclock.tab';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let tasks={},cfg={pausedAt:null},tab='home',editing=null,draft=null,undo=null,tT=null,holding=null,sig='',confirmReset=false,confirmClear=false,backup=null,upd={msg:''};
+let tasks={},cfg={pausedAt:null},tab='home',editing=null,draft=null,undo=null,tT=null,holding=null,sig='',confirmReset=false,confirmClear=false,confirmStats=false,backup=null,upd={msg:''};
 
 /* ---------- on-phone storage ----------
    Saved twice on the phone: in Android's app storage (Capacitor Preferences),
@@ -411,7 +411,7 @@ const dayKey=ms=>{const d=new Date(ms);return d.getFullYear()*10000+d.getMonth()
 function onTime(t,since){let ok=0,n=0;const h=t.hist||[];for(let i=0;i<h.length-1;i++){if(h[i]<since)break;n++;if(h[i]<=dueAt({...t,last:h[i+1]}))ok++}return {ok,n}}
 function stats(){
   const all=Object.values(tasks),rec=all.filter(t=>t.freq!=='oneoff'),now=Date.now();
-  const times=[];for(const t of rec)for(const x of t.hist||[])times.push(x);for(const t of all)if(t.freq==='oneoff'&&t.done)times.push(t.done);
+  const times=[];for(const t of rec)for(const x of t.hist||[])times.push(x);for(const t of all)if(t.freq==='oneoff'&&t.done&&t.done>=(cfg.statsFrom||0))times.push(t.done);
   const d0=new Date();d0.setHours(0,0,0,0);const wk=new Date(d0);wk.setDate(d0.getDate()-((d0.getDay()+6)%7));
   const week=times.filter(x=>x>=wk.getTime()).length,month=times.filter(x=>x>=now-30*DAY).length;
   let ok=0,n=0;for(const t of rec){const o=onTime(t,now-30*DAY);ok+=o.ok;n+=o.n}
@@ -443,7 +443,7 @@ function statsPage(){
   h+=`<h2>Streaks<span class="n">${lb.length}</span></h2>`;
   h+=lb.length?`<div class="lb">${lb.map(t=>{const o=onTime(t,0),pc=o.n?Math.round(o.ok/o.n*100):null,k=KIND[t.freq];
     return `<div><span class="bd" style="background:${heatColor(groupHeat([t]))}">${t.freq==='daily'&&t.every>1?t.every+'D':k.b}</span><div class="nm2"><div>${esc(t.name)}</div><span>Best ${t.best||0} · Done ${t.count||0} time${t.count===1?'':'s'}${pc!=null?` · ${pc}% on time`:''}</span>${pc!=null?`<div class="ontime"><i style="width:${pc}%"></i></div>`:''}</div><span class="sk${t.streak?'':' cold'}">${t.streak?'🔥 '+t.streak:'0'}</span></div>`}).join('')}</div>`:`<div class="empty">Add a daily, weekly or monthly task and finish it to start a streak.</div>`;
-  const doneB=S.all.filter(t=>t.freq==='oneoff'&&t.done).length;
+  const doneB=S.all.filter(t=>t.freq==='oneoff'&&t.done&&t.done>=(cfg.statsFrom||0)).length;
   if(doneB)h+=`<h2>Chopping Block</h2><div class="empty">${doneB} one-off${doneB===1?'':'s'} finished so far.</div>`;
   return h;
 }
@@ -502,6 +502,7 @@ function render(){
     h+=`<div class="card"><h3>Pause everything</h3><p>Sick or on vacation? Turn off all the burners and freeze every clock. When you resume, they pick up where they stopped.</p>${cfg.pausedAt?`<p>Paused since ${new Date(cfg.pausedAt).toLocaleString()}.</p><button class="btn" data-act="resumeAll">Resume all clocks</button>`:`<button class="btn" data-act="pauseAll">Pause all clocks</button>`}</div>`;
     h+=`<div class="card"><h3>Reset all clocks</h3><p>Start every daily, weekly and monthly task fresh from now, without counting it as done. Use this after a long break.</p>${confirmReset?`<div class="btns"><button class="btn warn" data-act="resetAll">Yes, reset all</button><button class="btn ghost" data-act="noReset">Cancel</button></div>`:`<button class="btn ghost" data-act="askReset">Reset all clocks</button>`}</div>`;
     h+=`<div class="card"><h3>Look</h3><p>Pick a kitchen and light or dark.</p><div class="seg" style="margin-top:10px">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button type="button" data-act="mode" data-v="${k}" aria-pressed="${(cfg.mode||'auto')===k}">${l}</button>`).join('')}</div><div class="themes">${THEMES.map(([k,l,bg,card,pat])=>`<button type="button" data-act="theme" data-v="${k}" aria-pressed="${(cfg.theme||'steel')===k}"><span class="sw" style="background:${pat?pat+',':''}${bg}"><i style="background:${card}"></i></span><b>${l}</b></button>`).join('')}</div></div>`;
+    h+=`<div class="card"><h3>Reset stats</h3><p>Start your stats fresh: streaks, best streaks, times done, on-time rates and the calendar on the Stats page all go back to zero. Your tasks and their clocks stay as they are, and ${esc(potName())} keeps his level.</p>${confirmStats?`<div class="btns"><button class="btn warn" data-act="statsReset">Yes, reset stats</button><button class="btn ghost" data-act="statsNo">Cancel</button></div>`:`<button class="btn ghost" data-act="statsAsk">Reset stats</button>`}</div>`;
     h+=`<div class="card"><div class="sw"><h3>Vibration</h3><button class="btn ${cfg.buzz===false?'':'ghost'}" style="width:auto;padding:0 16px" data-act="buzzToggle">${cfg.buzz===false?'Turn on':'Turn off'}</button></div><p>${cfg.buzz===false?'Off. No buzzing.':'On. A small buzz when you switch pages and when a task pops.'}</p></div>`;
     h+=`<div class="card"><div class="sw"><h3>${esc(potName())}</h3><button class="btn ${cfg.pot===false?'':'ghost'}" style="width:auto;padding:0 16px" data-act="potToggle">${cfg.pot===false?'Show him':'Hide him'}</button></div><p>The little pot in the top corner. He's calm when a page is all done, and gets more stressed and bubbly the more it's left undone. Tap him to hear how he's doing. He earns a chef's hat and more as you keep using Simmer. See Stats for his level.</p><label style="display:block;margin-top:10px"><span class="cap">His name</span><input class="inp" id="potName" maxlength="20" placeholder="Pot buddy" value="${esc(cfg.potName||'')}" enterkeyhint="done" autocomplete="off"></label></div>`;
     h+=`<div class="card"><h3>Done sound</h3><p>Plays when you finish a task.</p><select class="inp" id="snd">${Object.entries(SOUNDS).map(([k,v])=>`<option value="${k}" ${(cfg.sound||'pop')===k?'selected':''}>${v}</option>`).join('')}${soundData?`<option value="custom" ${cfg.sound==='custom'?'selected':''}>Your sound: ${esc(cfg.soundName||'uploaded')}</option>`:''}</select><div class="btns"><button class="btn ghost" data-act="testSnd">Play it</button><button class="btn ghost" data-act="pickSnd">Upload a sound</button></div><p style="margin-top:8px">Upload an MP3, OGG or other sound file from your phone, up to 2 MB. Short clips work best.</p><input type="file" id="sndFile" accept="audio/*,.mp3,.ogg,.wav,.m4a" hidden></div>`;
@@ -808,7 +809,7 @@ document.addEventListener('touchend',e=>{
   const i=TABS.indexOf(tab),j=i+(dx<0?1:-1);if(i<0||j<0||j>=TABS.length)return;
   goTab(TABS[j]);
 },{passive:true});
-function showTab(t){tab=t;confirmReset=false;confirmClear=false;backup=null;try{localStorage.setItem(TABK,tab)}catch(_){}render();scrollTo(0,0)}
+function showTab(t){tab=t;confirmReset=false;confirmClear=false;confirmStats=false;backup=null;try{localStorage.setItem(TABK,tab)}catch(_){}render();scrollTo(0,0)}
 /* revolving door: the old page turns away on its centre line, the next one turns in from the other side */
 let door=0;
 function goTab(t){
@@ -860,6 +861,15 @@ $('main').addEventListener('click',async e=>{
   if(act==='home')goTab('home');
   if(act==='theme'){cfg={...cfg,theme:a.dataset.v==='steel'?null:a.dataset.v};applyTheme();saveCfg()}
   if(act==='mode'){cfg={...cfg,mode:a.dataset.v==='auto'?null:a.dataset.v};applyTheme();saveCfg()}
+  if(act==='statsAsk'){confirmStats=true;render()}
+  if(act==='statsNo'){confirmStats=false;render()}
+  if(act==='statsReset'){
+    const prevT=JSON.parse(JSON.stringify(tasks)),prevC={...cfg};
+    const days=[...activeDays()];
+    for(const t of Object.values(tasks))if(t.freq!=='oneoff')tasks[t.id]={...t,count:0,streak:0,best:0,hist:[]};
+    cfg={...cfg,days,statsFrom:Date.now()};confirmStats=false;cache();render();
+    flash('Stats reset. Fresh start!',()=>{tasks=prevT;cfg=prevC;cache();render()});
+  }
   if(act==='histAsk'){confirmClear=true;render()}
   if(act==='histNo'){confirmClear=false;render()}
   if(act==='histClear'){const gone=Object.values(tasks).filter(t=>t.freq==='oneoff'&&t.done);for(const t of gone)delete tasks[t.id];confirmClear=false;cache();render();flash(`History cleared (${gone.length})`,()=>{for(const t of gone)tasks[t.id]=t;cache();render()})}

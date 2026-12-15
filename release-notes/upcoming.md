@@ -20,6 +20,7 @@
 - **The + Add button is now a stove knob.** Tap it and the knob turns, the burner lights with a little flame, and the new task sheet slides up. It makes a **click-click-click** like a gas igniter, then a soft whoosh as the burner lights. If your done sound is set to No sound, the knob stays quiet too.
 - **Themes (first try).** In Settings, under **Look**, pick one of six kitchens: Steel (the usual look), Butcher block, Kitchen tile, Diner, Mint or Cast iron. You can also choose **Auto** (match your phone), **Light** or **Dark**. Each theme changes the background, cards and text colours, and adds a faint pattern behind everything.
 - **Pot buddy fixes things in Settings.** On the Settings page he holds a little wrench.
+- **Reset stats.** In Settings, **Reset stats** sets streaks, best streaks, times done, on-time rates and the Stats calendar back to zero. It asks first and has Undo. Your tasks, their clocks and your pot buddy's level stay as they are.
 
 ---
 **To install:** download **Simmer.apk** below on your Android phone, open it, and tap Install. Installing over an older version keeps your tasks. If the installer gets stuck on "Installing…", restart your phone and try again.
