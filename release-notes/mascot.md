@@ -11,4 +11,4 @@
 - Don't want him? **Settings > Pot buddy > Hide him.**
 
 ---
-**To install:** download **Simmer.apk** below on your Android phone, open it, and tap Install. It installs over the Simmer you have and keeps your tasks. To go back to the normal v2 build, install the next v2 test build when it comes out (or use Settings > Check for updates).
+**To install:** download **Simmer.apk** below on your Android phone, open it, and tap Install. It installs over the Simmer you have and keeps your tasks. To go back to the normal v2 build, install the next v2 test build when it comes out.
