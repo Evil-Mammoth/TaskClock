@@ -1,6 +1,6 @@
 name: Build Android app
 
-# Builds the TaskClock APK (the Android install file).
+# Builds the Simmer APK (the Android install file).
 # - Every push and pull request: the APK is attached to the run as a download.
 # - Pushes to main (or a manual "Run workflow"): the APK is also published on
 #   the repository's Releases page, which is the easy place to download it from a phone.
@@ -49,22 +49,22 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/TaskClock.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Simmer.apk"
 
       - name: Attach the APK to this run
         uses: actions/upload-artifact@v7
         with:
-          name: TaskClock-apk
-          path: TaskClock.apk
+          name: Simmer-apk
+          path: Simmer.apk
 
       - name: Publish on the Releases page
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: TaskClock 1.0.${{ github.run_number }}
+          name: Simmer 1.0.${{ github.run_number }}
           make_latest: true
-          files: TaskClock.apk
+          files: Simmer.apk
           body: |
-            Download **TaskClock.apk** below on your Android phone, open it, and tap Install.
+            Download **Simmer.apk** below on your Android phone, open it, and tap Install.
             Installing a newer version over an older one keeps your tasks.

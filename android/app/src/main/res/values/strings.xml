@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">TaskClock</string>
-    <string name="title_activity_main">TaskClock</string>
+    <string name="app_name">Simmer</string>
+    <string name="title_activity_main">Simmer</string>
     <string name="package_name">io.github.evilmammoth.taskclock</string>
     <string name="custom_url_scheme">io.github.evilmammoth.taskclock</string>
 </resources>

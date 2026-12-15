@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111316">
-<title>TaskClock</title>
+<title>Simmer</title>
 <style>
 @font-face{font-family:Rubik;font-weight:400;font-display:swap;src:url(fonts/rubik-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Rubik;font-weight:500;font-display:swap;src:url(fonts/rubik-latin-500-normal.woff2) format("woff2")}
@@ -83,7 +83,7 @@ input{font-size:16px;min-height:48px;padding:0 12px;border-radius:12px;border:1p
 </style>
 </head>
 <body>
-<main id="main"><h1>TaskClock</h1><p class="sub">Loading your tasks…</p></main>
+<main id="main"><h1>Simmer</h1><p class="sub">Loading your tasks…</p></main>
 <button class="fab" id="fab">+ Add</button>
 <nav class="bar" id="bar" aria-label="Sections"></nav>
 <div class="scrim" id="scrim"><form id="form"></form></div>
@@ -156,7 +156,7 @@ function render(){
   const banner=cfg.pausedAt?`<div class="paused-banner"><span>Everything paused since ${new Date(cfg.pausedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span><button data-act="resumeAll">Resume</button></div>`:'';
   if(tab==='home'){
     const sub=all.length?(over?`<b>${over} overdue</b>. Hold a bar to mark it done.`:'Nothing overdue. Nice.'):'Add your first task with the + button.';
-    h=`<h1>TaskClock</h1><p class="sub">${sub}</p>${banner}`;
+    h=`<h1>Simmer</h1><p class="sub">${sub}</p>${banner}`;
     for(const f of ['daily','weekly','monthly']){
       const ts=list(f);if(!ts.length)continue;
       const top=ts.filter(t=>['over','todo'].includes(st(t).sec)).sort(byUrg).slice(0,3);
@@ -331,7 +331,7 @@ $('main').addEventListener('click',async e=>{
   if(act==='closeB'){backup=null;render()}
   if(act==='restoreB'){
     const raw=($('bk')||{}).value||'';let c=null;try{c=JSON.parse(raw)}catch(_){}
-    if(!c||!c.tasks||typeof c.tasks!=='object'){flash('That does not look like a TaskClock backup.');return}
+    if(!c||!c.tasks||typeof c.tasks!=='object'){flash('That does not look like a Simmer backup.');return}
     const prev={tasks,cfg};tasks=c.tasks;cfg=c.cfg||{pausedAt:null};backup=null;cache();render();
     flash(`Restored ${Object.keys(tasks).length} tasks`,()=>{tasks=prev.tasks;cfg=prev.cfg;cache();render()});
   }

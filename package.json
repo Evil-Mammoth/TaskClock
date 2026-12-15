@@ -2,7 +2,7 @@
   "name": "taskclock",
   "version": "1.0.0",
   "private": true,
-  "description": "TaskClock: tasks as health bars with a clock counting up since you last did them.",
+  "description": "Simmer: tasks as health bars with a clock counting up since you last did them.",
   "scripts": {
     "sync": "cap sync android"
   },

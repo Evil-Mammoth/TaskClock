@@ -1,4 +1,4 @@
-# TaskClock
+# Simmer
 
 Every task is a health bar. It starts full and green, drains as time passes, then
 turns yellow, orange and red the longer you ignore it. The clock on each bar counts
@@ -17,14 +17,17 @@ instead of a static to-do list.
 
 1. On your phone, open this repository's **Releases** page
    (`github.com/evil-mammoth/taskclock/releases`).
-2. Under the newest release, tap **TaskClock.apk** to download it.
+2. Under the newest release, tap **Simmer.apk** to download it.
 3. Open the downloaded file. If Android asks, allow your browser to
    **install unknown apps**, then go back and tap **Install**.
-4. Open TaskClock from your home screen.
+4. Open Simmer from your home screen.
 
 To update later, install a newer APK the same way. It installs over the old one
 and keeps your tasks. **Uninstalling deletes your tasks**, so copy a backup in
 Settings first.
+
+(Simmer was first called TaskClock. The repository and the app's internal id
+still use that name, which keeps updates installing over older versions.)
 
 ## How it's built
 

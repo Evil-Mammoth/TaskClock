@@ -1,6 +1,6 @@
 {
   "appId": "io.github.evilmammoth.taskclock",
-  "appName": "TaskClock",
+  "appName": "Simmer",
   "webDir": "www",
   "android": {
     "backgroundColor": "#111316"
