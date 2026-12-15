@@ -34,6 +34,11 @@ h2 .n{color:var(--mute);font-weight:400}
 .pill .hold{position:absolute;inset:0;z-index:1;width:0;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:26px}
 .b{flex:none;width:40px;height:40px;border-radius:50%;background:rgb(0 0 0/.35);display:grid;place-items:center;font-weight:700;font-size:16px;text-shadow:none}
 .nm{flex:1;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm>i{font-style:normal;display:inline-block}
+.nm.mq{text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 10px),transparent)}
+.nm.mq>i{padding:0 4px;animation:mq var(--mqt,8s) ease-in-out infinite}
+@keyframes mq{0%,18%{transform:translateX(0)}45%,63%{transform:translateX(var(--mqd))}90%,100%{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.nm.mq>i{animation:none}.nm.mq{text-overflow:ellipsis}}
 .tm{flex:none;font-weight:600;font-variant-numeric:tabular-nums;font-size:15px;padding-left:10px;border-left:2px solid rgb(255 255 255/.5)}
 .pill.paused{opacity:.55}
 .pill.paused .tm::after{content:" ❚❚";font-size:11px}
@@ -142,7 +147,7 @@ const list=f=>Object.values(tasks).filter(t=>!t.done&&(!f||t.freq===f));
 const CHK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function row(t){
   const k=KIND[t.freq]||KIND.daily;
-  return `<div class="row" data-id="${esc(t.id)}"><div class="pill" data-hold="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(t.name)}. Press and hold to complete, tap to edit"><div class="fill"></div><div class="hold"></div><span class="b">${k.b}</span><span class="nm">${esc(t.name)}</span><span class="tm"></span></div><button class="chk" data-hold="${esc(t.id)}" aria-label="Hold to complete ${esc(t.name)}">${CHK}</button></div>`;
+  return `<div class="row" data-id="${esc(t.id)}"><div class="pill" data-hold="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(t.name)}. Press and hold to complete, tap to edit"><div class="fill"></div><div class="hold"></div><span class="b">${k.b}</span><span class="nm"><i>${esc(t.name)}</i></span><span class="tm"></span></div><button class="chk" data-hold="${esc(t.id)}" aria-label="Hold to complete ${esc(t.name)}">${CHK}</button></div>`;
 }
 const rows=(arr,empty)=>arr.length?`<div class="rows">${arr.map(row).join('')}</div>`:`<div class="empty">${empty}</div>`;
 const byUrg=(a,b)=>{const x=st(a),y=st(b);return (y.over-x.over)||(y.lvl-x.lvl)||(y.r-x.r)};
@@ -186,8 +191,17 @@ function render(){
     h+=`<div class="card"><h3>How the colours work</h3><div class="legend">${[0,.25,.5,.75].map(r=>`<span style="background:hsl(${135-80*r} 72% 42%)"></span>`).join('')}<span style="background:hsl(46 95% 46%)"></span><span style="background:hsl(26 95% 50%)"></span><span style="background:hsl(4 82% 50%)"></span><span style="background:hsl(354 85% 38%)"></span></div><div class="lgl"><span>Just done</span><span>Due</span><span>Ignored</span></div><p style="margin-top:10px">Bars drain from green toward yellow until due. Once overdue they step to orange and red: a daily task every day, a weekly task every two days, a monthly task every week.</p></div>`;
   }
   $('main').innerHTML=h+'<p class="note" id="note"></p>';
-  nav();tick();
+  nav();tick();marquee();
 }
+/* names too long for their bar scroll across and back */
+function marquee(){
+  for(const n of document.querySelectorAll('.nm')){
+    const i=n.firstElementChild;n.classList.remove('mq');
+    const d=i.scrollWidth-n.clientWidth;
+    if(d>2){n.style.setProperty('--mqd',-(d+8)+'px');n.style.setProperty('--mqt',(5+d/25).toFixed(1)+'s');n.classList.add('mq')}
+  }
+}
+addEventListener('resize',marquee);if(document.fonts)document.fonts.ready.then(marquee);
 function nav(){
   const ic={home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
   const cnt=f=>list(f).filter(t=>st(t).over).length;
