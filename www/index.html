@@ -300,7 +300,7 @@ function render(){
     h+=`<div class="card"><h3>Done sound</h3><p>Plays when you finish a task.</p><select class="inp" id="snd">${Object.entries(SOUNDS).map(([k,v])=>`<option value="${k}" ${(cfg.sound||'pop')===k?'selected':''}>${v}</option>`).join('')}${soundData?`<option value="custom" ${cfg.sound==='custom'?'selected':''}>Your sound: ${esc(cfg.soundName||'uploaded')}</option>`:''}</select><div class="btns"><button class="btn ghost" data-act="testSnd">Play it</button><button class="btn ghost" data-act="pickSnd">Upload a sound</button></div><p style="margin-top:8px">Upload an MP3, OGG or other sound file from your phone, up to 2 MB. Short clips work best.</p><input type="file" id="sndFile" accept="audio/*,.mp3,.ogg,.wav,.m4a" hidden></div>`;
     h+=`<div class="card"><h3>Automatic backup</h3><p>${FS?`Simmer saves a backup file to your phone's <b>Documents/Simmer</b> folder every time your tasks change. It stays there even if you uninstall the app. ${cfg.lastAuto?`Last saved ${new Date(cfg.lastAuto).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:'Nothing saved yet.'}`:'Only in the Android app.'}</p><div class="btns">${FS?'<button class="btn ghost" data-act="autoNow">Save backup now</button>':''}<button class="btn ghost" data-act="pickRestore">Restore from a file</button></div><input type="file" id="restoreFile" accept=".json,application/json,text/plain" hidden><p style="margin-top:8px">To restore on a new or reset phone: install Simmer, tap Restore from a file, and open <b>simmer-backup.json</b> from Documents/Simmer.</p></div>`;
     h+=`<div class="card"><h3>Copy and paste backup</h3><p>Uninstalling the app deletes your tasks. Copy a backup first and keep it somewhere safe, like a note or an email to yourself. To restore, paste it here and tap Restore.</p>${backup===null?`<div class="btns"><button class="btn ghost" data-act="exportB">Copy backup</button><button class="btn ghost" data-act="importB">Restore a backup</button></div>`:`<textarea id="bk" spellcheck="false" placeholder="Paste your backup here">${esc(backup)}</textarea><div class="btns">${backup?'':'<button class="btn" data-act="restoreB">Restore</button>'}<button class="btn ghost" data-act="closeB">Done</button></div>`}</div>`;
-    h+=`<div class="card"><h3>About</h3><p>Simmer version <b id="ver">${esc(appVer||'…')}</b></p><button class="btn ghost" data-act="checkUpd">Check for updates</button><p id="updMsg" style="margin-top:8px"></p></div>`;
+    h+=`<div class="card"><h3>About</h3><p>Simmer version <b id="ver">${esc(appVer||'…')}</b></p></div>`;
     h+=`<div class="card"><h3>How the colours work</h3><div class="legend">${[0,.25,.5,.75].map(r=>`<span style="background:hsl(${135-80*r} 72% 42%)"></span>`).join('')}<span style="background:hsl(46 95% 46%)"></span><span style="background:hsl(26 95% 50%)"></span><span style="background:hsl(4 82% 50%)"></span><span style="background:hsl(354 85% 38%)"></span></div><div class="lgl"><span>Simmering</span><span>Bubbling</span><span>Boiling over</span></div><p style="margin-top:10px">Bars drain from green toward yellow until due. Once overdue they step to orange and red: a daily task every day, a weekly task every two days, a monthly task every week.</p></div>`;
   }
   $('main').innerHTML=h+'<p class="note" id="note"></p>';
@@ -505,9 +505,6 @@ $('main').addEventListener('click',async e=>{
   if(act==='buzzToggle'){cfg={...cfg,buzz:cfg.buzz===false};saveCfg();buzz('page')}
   if(act==='autoNow'){await autoBackup(true)}
   if(act==='pickRestore')$('restoreFile').click();
-  if(act==='checkUpd')checkUpdate();
-  /* open the download in the browser, then close Simmer: Android's installer can hang while the app is running */
-  if(act==='getUpd'&&a.dataset.url){flash('Downloading in your browser. Simmer will close so the update can install.');setTimeout(()=>{location.href=a.dataset.url},300);if(AppP)setTimeout(()=>AppP.exitApp(),2500)}
   if(act==='pickSnd')$('sndFile').click();
   if(act==='pauseAll'){cfg={...cfg,pausedAt:Date.now()};saveCfg();flash('Burners off. All clocks paused.')}
   if(act==='resumeAll'){const dur=Date.now()-cfg.pausedAt;for(const t of Object.values(tasks))if(!t.paused&&!t.done&&t.freq!=='oneoff')tasks[t.id]={...t,last:t.last+dur};cfg={...cfg,pausedAt:null};saveCfg();flash('Burners back on. Clocks running again.')}
@@ -549,25 +546,10 @@ async function autoBackup(loud){
   }catch(e){if(loud)flash('Couldn\'t save the backup file. Use Copy backup below instead.')}
 }
 
-/* ---------- version and updates ---------- */
+/* ---------- version ---------- */
 let appVer='';
 if(AppP&&AppP.getInfo)AppP.getInfo().then(i=>{appVer=`${i.version} (build ${i.build})`;const v=$('ver');if(v)v.textContent=appVer}).catch(()=>{});
 if(!native)appVer='web preview';
-const vnum=s=>String(s).replace(/^v/,'').split(/[ .]/).slice(0,3).map(n=>parseInt(n,10)||0);
-async function checkUpdate(){
-  const m=$('updMsg');if(m)m.textContent='Checking…';
-  try{
-    const r=await fetch('https://api.github.com/repos/Evil-Mammoth/TaskClock/releases?per_page=30');if(!r.ok)throw 0;
-    const cur=vnum(appVer||'0'),rel=(await r.json()).filter(x=>!x.draft&&vnum(x.tag_name)[0]===cur[0]&&x.assets.some(a=>/\.apk$/.test(a.name)));
-    rel.sort((a,b)=>{const x=vnum(a.tag_name),y=vnum(b.tag_name);return (y[0]-x[0])||(y[1]-x[1])||(y[2]-x[2])});
-    const n=rel[0],nv=n&&vnum(n.tag_name),newer=n&&((nv[1]-cur[1])||(nv[2]-cur[2]))>0;
-    if(!m)return;
-    if(!newer){m.textContent='You have the newest version. Nice and fresh.';return}
-    const apk=n.assets.find(a=>/\.apk$/.test(a.name));
-    m.innerHTML=`<b>${esc(n.name||n.tag_name)}</b> is out. <button class="btn" style="margin-top:8px" data-act="getUpd" data-url="${esc(apk.browser_download_url)}">Download the update</button><br><span style="font-size:13px">Simmer closes itself after you tap this. When the download finishes, open it and tap Update.</span>`;
-  }catch(_){if(m)m.textContent='Couldn\'t check right now. Are you online?'}
-}
-
 /* ---------- home screen widget ---------- */
 const Wid=native&&Cap.Plugins&&Cap.Plugins.SimmerWidget;
 function refreshWidget(){if(Wid&&Wid.refresh)Wid.refresh().catch(()=>{})}
