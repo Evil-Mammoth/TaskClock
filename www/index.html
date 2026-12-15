@@ -19,11 +19,10 @@
 :root[data-theme=mint]{--bg:light-dark(#e2f4ea,#0f1d16);--card:light-dark(#fbfffd,#17291f);--ink:light-dark(#0f2a1b,#e2f3e9);--mute:light-dark(#4f7462,#8fb3a0);--line:light-dark(#c4e3d2,#25402f);--pat:radial-gradient(rgb(34 160 90/.12) 1.5px,transparent 1.6px) 0 0/22px 22px}
 :root[data-theme=iron]{--bg:light-dark(#d8d5d1,#0c0c0d);--card:light-dark(#f3f1ee,#1a1a1c);--ink:light-dark(#1c1b1a,#ecebe9);--mute:light-dark(#62605c,#9c9a96);--line:light-dark(#c2beb8,#2e2e31);--pat:radial-gradient(rgb(0 0 0/.07) 1px,transparent 1.2px) 0 0/9px 9px,radial-gradient(rgb(255 255 255/.05) 1px,transparent 1.2px) 4px 5px/13px 13px}
 body{background-image:var(--pat,none);background-attachment:fixed}
-.grp{background:var(--card);border-radius:18px;margin-bottom:10px;overflow:hidden}
-.gh{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer;scroll-margin-top:12px}
-.gh .gi{font-size:22px;width:28px;text-align:center}.gh .gt{flex:1;min-width:0}.gh b{display:block;font-size:17px}.gh small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gh .gc{font-size:22px;color:var(--mute);transition:transform .2s}.grp.open .gc{transform:rotate(90deg)}
-.gb{padding:0 8px 8px}.gb .card{background:var(--bg);margin-bottom:8px}
+.stabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--card);border-radius:16px;padding:4px;margin-bottom:12px;position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:2;box-shadow:0 2px 8px rgb(0 0 0/.06)}
+.stabs button{border:0;background:none;border-radius:12px;padding:6px 0 5px;font:inherit;font-size:12px;font-weight:600;color:var(--mute);display:grid;justify-items:center;gap:1px;cursor:pointer}
+.stabs button span{font-size:19px;line-height:1.2;filter:grayscale(.6);opacity:.8}
+.stabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}.stabs button[aria-selected=true] span{filter:none;opacity:1}
 .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .themes button{border:2px solid var(--line);border-radius:14px;padding:0;overflow:hidden;background:none;font:inherit;color:var(--ink);cursor:pointer}
 .themes button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
@@ -257,7 +256,7 @@ const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const LS='taskclock.v2',TABK='taskclock.tab';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let tasks={},cfg={pausedAt:null},tab='home',editing=null,draft=null,undo=null,tT=null,holding=null,sig='',confirmReset=false,confirmClear=false,confirmStats=false,openGrp=new Set(),backup=null,upd={msg:''};
+let tasks={},cfg={pausedAt:null},tab='home',editing=null,draft=null,undo=null,tT=null,holding=null,sig='',confirmReset=false,confirmClear=false,confirmStats=false,setTab='look',backup=null,upd={msg:''};
 
 /* ---------- on-phone storage ----------
    Saved twice on the phone: in Android's app storage (Capacitor Preferences),
@@ -519,14 +518,10 @@ function render(){
     C.close=`<div class="card"><h3>Close Simmer completely</h3><p>Fully shuts the app down, not just to the background, and takes it off your recent apps. Your tasks are saved first.</p><button class="btn ghost" data-act="quitApp">Close Simmer</button></div>`;
     C.about=`<div class="card"><h3>About</h3><p>Simmer version <b id="ver">${esc(appVer||'…')}</b></p><button class="btn ghost" data-act="checkUpd">Check for updates</button><div id="upd" style="margin-top:8px">${updHtml()}</div></div>`;
     C.colours=`<div class="card"><h3>How the colours work</h3><div class="legend">${[0,.25,.5,.75].map(r=>`<span style="background:hsl(${135-80*r} 72% 42%)"></span>`).join('')}<span style="background:hsl(46 95% 46%)"></span><span style="background:hsl(26 95% 50%)"></span><span style="background:hsl(4 82% 50%)"></span><span style="background:hsl(354 85% 38%)"></span></div><div class="lgl"><span>Simmering</span><span>Bubbling</span><span>Boiling over</span></div><p style="margin-top:10px">Bars drain from green toward yellow until due. Once overdue they step to orange and red: a daily task every day, a weekly task every two days, a monthly task every week.</p></div>`;
-    const TH=(THEMES.find(x=>x[0]===(cfg.theme||'steel'))||THEMES[0])[1],MO={auto:'Auto',light:'Light',dark:'Dark'}[cfg.mode||'auto'];
-    const G=[
-      ['look','🎨','Look and sound',`${TH} · ${MO} · ${esc(potName())}`,['look','pot','snd','knob','vib']],
-      ['clocks','⏸️','Clocks',cfg.pausedAt?'Paused':'Pause or reset every clock',['pause','resetc']],
-      ['data','💾','Backup and data',cfg.lastAuto?`Backed up ${new Date(cfg.lastAuto).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`:'Backups, restore, reset stats',['auto','copy','stats']],
-      ['about','ℹ️','About and updates',`Version ${esc(appVer||'…')}`,['about','colours','close']]
-    ];
-    h+=G.map(([k,ic,t,sub,cs])=>{const o=openGrp.has(k);return `<section class="grp${o?' open':''}"><button class="gh" data-act="grp" data-g="${k}" aria-expanded="${o}"><span class="gi">${ic}</span><span class="gt"><b>${t}</b><small>${sub}</small></span><span class="gc">›</span></button>${o?`<div class="gb">${cs.map(c=>C[c]).join('')}</div>`:''}</section>`}).join('');
+    const ST=[['look','🎨','Look',['look','pot']],['sound','🔊','Sounds',['snd','knob','vib']],['clocks','⏱️','Clocks',['pause','resetc']],['data','💾','Data',['auto','copy','stats']],['info','ℹ️','Info',['about','colours','close']]];
+    const cur=ST.find(x=>x[0]===setTab)||ST[0];
+    h+=`<div class="stabs" role="tablist">${ST.map(([k,ic,l])=>`<button role="tab" data-act="stab" data-v="${k}" aria-selected="${k===cur[0]}"><span>${ic}</span>${l}</button>`).join('')}</div>`;
+    h+=`<div role="tabpanel">${cur[3].map(c=>C[c]).join('')}</div>`;
   }
   $('main').innerHTML=h+'<p class="note" id="note"></p>';
   nav();tick();marquee();
@@ -877,7 +872,7 @@ $('main').addEventListener('click',async e=>{
   if(act==='home')goTab('home');
   if(act==='theme'){cfg={...cfg,theme:a.dataset.v==='steel'?null:a.dataset.v};applyTheme();saveCfg()}
   if(act==='mode'){cfg={...cfg,mode:a.dataset.v==='auto'?null:a.dataset.v};applyTheme();saveCfg()}
-  if(act==='grp'){const g=a.dataset.g;openGrp.has(g)?openGrp.delete(g):openGrp.add(g);render();if(openGrp.has(g))setTimeout(()=>{const e=document.querySelector(`[data-g=${g}]`);if(e)e.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'})},30)}
+  if(act==='stab'){setTab=a.dataset.v;confirmReset=false;confirmStats=false;backup=null;render();buzz('page')}
   if(act==='knobToggle'){cfg={...cfg,knobSnd:cfg.knobSnd===false};saveCfg();if(cfg.knobSnd!==false)playIgnite()}
   if(act==='statsAsk'){confirmStats=true;render()}
   if(act==='statsNo'){confirmStats=false;render()}
