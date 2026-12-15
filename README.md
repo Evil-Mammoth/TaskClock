@@ -35,10 +35,10 @@ still use that name, which keeps updates installing over older versions.)
 
 ## Versions
 
-- **`main` is the stable app.** Right now that's v2. v1 (Simmer 1.0.4) stays on the Releases page as the previous stable version.
+- **`main` is the stable app.** Right now that's v3. v2 (Simmer 2.0.38) stays on the Releases page as the previous stable version, and v1 (1.0.4) is there too.
 - **Each big version is built on its own branch** and published as
   **pre-releases** named "(... test build)" until it's merged into `main`.
-  v2 was built on `claude/project-thread-ypsp6v`.
+  v2 was built on `claude/project-thread-ypsp6v`, v3 on `claude/project-thread-ijhcbf`.
 - **Version numbers:** the first number is the big version (1, 2, ...). The last
   number goes up with every build (2.0.13, 2.0.15, ...). It's the GitHub build
   number, which is why it can skip.
@@ -54,7 +54,7 @@ still use that name, which keeps updates installing over older versions.)
   Tasks are stored with `@capacitor/preferences` (Android app storage), with
   `localStorage` as a fast copy.
 - `.github/workflows/android.yml` builds the APK on GitHub. Pushes to `main`
-  publish a release, and pushes to the v2 branch publish a pre-release.
+  publish a release, and pushes to the v3 branch publish a pre-release.
 - `.github/workflows/release-notes.yml` copies the patch notes in
   `release-notes/` onto each release.
 - `assets/` holds the icon source images (`npx @capacitor/assets generate --android`).

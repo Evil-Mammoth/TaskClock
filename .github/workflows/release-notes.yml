@@ -5,7 +5,7 @@ name: Update release notes
 
 on:
   push:
-    branches: [main, claude/project-thread-ypsp6v]
+    branches: [main, claude/project-thread-ijhcbf]
     paths: ['release-notes/**']
   workflow_dispatch:
 
