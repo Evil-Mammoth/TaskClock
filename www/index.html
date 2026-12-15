@@ -318,6 +318,7 @@ function playDone(test){
 function setSound(k){cfg={...cfg,sound:k};saveCfg();unlockAudio();playDone(true)}
 document.addEventListener('change',e=>{
   if(e.target.id==='snd')setSound(e.target.value);
+  if(e.target.id==='potName'){const v=e.target.value.trim().slice(0,20);cfg={...cfg,potName:v||null};const el=$('pot');if(el)el.setAttribute('aria-label',potName()+', '+POT_NAME[potLast||'m0']);saveCfg();flash(v?`Say hi to ${v}!`:'Back to plain old Pot buddy.')}
   if(e.target.id==='sndFile'){
     const f=e.target.files&&e.target.files[0];if(!f)return;
     if(f.size>2*1024*1024){flash('That file is over 2 MB. Try a shorter clip.');return}
@@ -380,7 +381,7 @@ function statsPage(){
     <div class="tile"><span>Hottest streak</span><b>${S.top&&S.top.streak?'🔥 '+S.top.streak:'–'}</b><small>${S.top&&S.top.streak?esc(S.top.name):'Finish things on time to start one'}</small></div>
   </div>`;
   const P=potLevel(),L=POT_LV[P.lv];
-  h+=`<h2>Pot buddy</h2><div class="card"><h3>${L.n}</h3><p>${P.total} day${P.total===1?'':'s'} with something finished. ${P.next?`${P.next.d-P.total} more to become a <b>${P.next.n}</b> and earn ${P.next.g}.`:'He\'s reached the top. Solid gold!'}</p>${P.next?`<div class="ontime" style="height:8px;margin-top:8px"><i style="width:${Math.round((P.total-L.d)/(P.next.d-L.d)*100)}%"></i></div>`:''}<p style="margin-top:8px">${P.dusty?'He\'s getting <b>dusty</b>. Finish anything to cheer him up.':P.shiny?'<b>Sparkling!</b> You finished things on '+P.recent+' of the last 14 days.':`Finish something on 10 of 14 days (mostly on time) and he'll sparkle. So far: ${P.recent} of 14.`}</p></div>`;
+  h+=`<h2>${esc(potName())}</h2><div class="card"><h3>${L.n}</h3><p>${P.total} day${P.total===1?'':'s'} with something finished. ${P.next?`${P.next.d-P.total} more to become a <b>${P.next.n}</b> and earn ${P.next.g}.`:'He\'s reached the top. Solid gold!'}</p>${P.next?`<div class="ontime" style="height:8px;margin-top:8px"><i style="width:${Math.round((P.total-L.d)/(P.next.d-L.d)*100)}%"></i></div>`:''}<p style="margin-top:8px">${P.dusty?'He\'s getting <b>dusty</b>. Finish anything to cheer him up.':P.shiny?'<b>Sparkling!</b> You finished things on '+P.recent+' of the last 14 days.':`Finish something on 10 of 14 days (mostly on time) and he'll sparkle. So far: ${P.recent} of 14.`}</p></div>`;
   /* calendar heat map: one square per day, darker green = more done */
   const per={};for(const x of S.times){const k=dayKey(x);per[k]=(per[k]||0)+1}
   const d0=new Date();d0.setHours(0,0,0,0);const start=new Date(d0);start.setDate(d0.getDate()-((d0.getDay()+6)%7)-7*(W-1));
@@ -452,7 +453,7 @@ function render(){
     h+=`<div class="card"><h3>Pause everything</h3><p>Sick or on vacation? Turn off all the burners and freeze every clock. When you resume, they pick up where they stopped.</p>${cfg.pausedAt?`<p>Paused since ${new Date(cfg.pausedAt).toLocaleString()}.</p><button class="btn" data-act="resumeAll">Resume all clocks</button>`:`<button class="btn" data-act="pauseAll">Pause all clocks</button>`}</div>`;
     h+=`<div class="card"><h3>Reset all clocks</h3><p>Start every daily, weekly and monthly task fresh from now, without counting it as done. Use this after a long break.</p>${confirmReset?`<div class="btns"><button class="btn warn" data-act="resetAll">Yes, reset all</button><button class="btn ghost" data-act="noReset">Cancel</button></div>`:`<button class="btn ghost" data-act="askReset">Reset all clocks</button>`}</div>`;
     h+=`<div class="card"><div class="sw"><h3>Vibration</h3><button class="btn ${cfg.buzz===false?'':'ghost'}" style="width:auto;padding:0 16px" data-act="buzzToggle">${cfg.buzz===false?'Turn on':'Turn off'}</button></div><p>${cfg.buzz===false?'Off. No buzzing.':'On. A small buzz when you switch pages and when a task pops.'}</p></div>`;
-    h+=`<div class="card"><div class="sw"><h3>Pot buddy</h3><button class="btn ${cfg.pot===false?'':'ghost'}" style="width:auto;padding:0 16px" data-act="potToggle">${cfg.pot===false?'Show him':'Hide him'}</button></div><p>The little pot in the top corner. He's calm when a page is all done, and gets more stressed and bubbly the more it's left undone. Tap him to hear how he's doing. He earns a chef's hat and more as you keep using Simmer. See Stats for his level.</p></div>`;
+    h+=`<div class="card"><div class="sw"><h3>${esc(potName())}</h3><button class="btn ${cfg.pot===false?'':'ghost'}" style="width:auto;padding:0 16px" data-act="potToggle">${cfg.pot===false?'Show him':'Hide him'}</button></div><p>The little pot in the top corner. He's calm when a page is all done, and gets more stressed and bubbly the more it's left undone. Tap him to hear how he's doing. He earns a chef's hat and more as you keep using Simmer. See Stats for his level.</p><label style="display:block;margin-top:10px"><span class="cap">His name</span><input class="inp" id="potName" maxlength="20" placeholder="Pot buddy" value="${esc(cfg.potName||'')}" enterkeyhint="done" autocomplete="off"></label></div>`;
     h+=`<div class="card"><h3>Done sound</h3><p>Plays when you finish a task.</p><select class="inp" id="snd">${Object.entries(SOUNDS).map(([k,v])=>`<option value="${k}" ${(cfg.sound||'pop')===k?'selected':''}>${v}</option>`).join('')}${soundData?`<option value="custom" ${cfg.sound==='custom'?'selected':''}>Your sound: ${esc(cfg.soundName||'uploaded')}</option>`:''}</select><div class="btns"><button class="btn ghost" data-act="testSnd">Play it</button><button class="btn ghost" data-act="pickSnd">Upload a sound</button></div><p style="margin-top:8px">Upload an MP3, OGG or other sound file from your phone, up to 2 MB. Short clips work best.</p><input type="file" id="sndFile" accept="audio/*,.mp3,.ogg,.wav,.m4a" hidden></div>`;
     h+=`<div class="card"><h3>Automatic backup</h3><p>${FS?`Simmer saves a backup file to your phone's <b>Documents/Simmer</b> folder every time your tasks change. It stays there even if you uninstall the app. ${cfg.lastAuto?`Last saved ${new Date(cfg.lastAuto).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:'Nothing saved yet.'}`:'Only in the Android app.'}</p><div class="btns">${FS?'<button class="btn ghost" data-act="autoNow">Save backup now</button>':''}<button class="btn ghost" data-act="pickRestore">Restore from a file</button></div><input type="file" id="restoreFile" accept=".json,application/json,text/plain" hidden><p style="margin-top:8px">To restore on a new or reset phone: install Simmer, tap Restore from a file, and open <b>simmer-backup.json</b> from Documents/Simmer.</p></div>`;
     h+=`<div class="card"><h3>Copy and paste backup</h3><p>Uninstalling the app deletes your tasks. Copy a backup first and keep it somewhere safe, like a note or an email to yourself. To restore, paste it here and tap Restore.</p>${backup===null?`<div class="btns"><button class="btn ghost" data-act="exportB">Copy backup</button><button class="btn ghost" data-act="importB">Restore a backup</button></div>`:`<textarea id="bk" spellcheck="false" placeholder="Paste your backup here">${esc(backup)}</textarea><div class="btns">${backup?'':'<button class="btn" data-act="restoreB">Restore</button>'}<button class="btn ghost" data-act="closeB">Done</button></div>`}</div>`;
@@ -543,6 +544,8 @@ const POT_EXTRA={
   dusty:["Is anyone there? I'm collecting dust.","Achoo! It's been a while.","Finish one thing and I'll shake off this dust."],
   shiny:["We're on a roll! Look at me sparkle.","Ten days in two weeks? I'm glowing.","Chef's kiss. Keep it up."]
 };
+const potName=()=>cfg.potName||'Pot buddy';
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='potName')e.target.blur()});
 const POT_NAME={m0:'happy',m1:'content',m2:'a bit worried',m3:'stressed',m4:'boiling over',sl:'asleep'};
 let potLast=null,potT=null;
 function pot(){
@@ -551,10 +554,10 @@ function pot(){
   const P=potLevel(),cls=`lv${P.lv}${P.dusty?' dusty':''}${P.shiny?' shiny':''}`;
   if(el.dataset.lv!==cls){el.setAttribute('class',cls);el.dataset.lv=cls}
   if(cfg.potLv==null){cfg={...cfg,potLv:P.lv};cache()}
-  else if(P.lv>cfg.potLv){cfg={...cfg,potLv:P.lv};cache();setTimeout(()=>{const s=$('potSay');s.textContent=`I'm a ${POT_LV[P.lv].n} now! I earned ${POT_LV[P.lv].g}.`;s.classList.add('on');clearTimeout(potT);potT=setTimeout(()=>s.classList.remove('on'),5000)},700);flash(`Pot buddy levelled up: ${POT_LV[P.lv].n}!`)}
+  else if(P.lv>cfg.potLv){cfg={...cfg,potLv:P.lv};cache();setTimeout(()=>{const s=$('potSay');s.textContent=`I'm a ${POT_LV[P.lv].n} now! I earned ${POT_LV[P.lv].g}.`;s.classList.add('on');clearTimeout(potT);potT=setTimeout(()=>s.classList.remove('on'),5000)},700);flash(`${potName()} levelled up: ${POT_LV[P.lv].n}!`)}
   const m=potMood();if(m===potLast)return;
   const was=potLast;potLast=m;
-  $('potM').setAttribute('class',m);el.setAttribute('aria-label','Pot buddy, '+POT_NAME[m]);
+  $('potM').setAttribute('class',m);el.setAttribute('aria-label',potName()+', '+POT_NAME[m]);
   /* cheers when things calm down on the same page */
   if(was&&!potHopping&&!reduceMotion&&el.animate&&m<was&&m!=='sl')
     el.animate([{transform:'none'},{transform:'translateY(-18px) scale(1.05)'},{transform:'scale(1.1,.9)'},{transform:'none'}],{duration:600,easing:'ease-out'});
