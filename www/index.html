@@ -276,8 +276,9 @@ function frame(){
 
 /* ---------- add / edit sheet ---------- */
 const toLocal=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`};
+let formAt=0;
 function openForm(id){
-  editing=id||null;const t=id&&tasks[id];
+  formAt=performance.now();editing=id||null;const t=id&&tasks[id];
   draft=t?{...t}:{name:'',freq:KIND[tab]?tab:'daily',weekday:null,last:Date.now()};
   drawForm();$('scrim').classList.add('on');if(!t)setTimeout(()=>$('fName')&&$('fName').focus(),60);
 }
@@ -311,7 +312,8 @@ $('form').addEventListener('submit',e=>{
   save(t?{...t,name,freq:draft.freq,weekday:wk,last}:{id:uid(),name,freq:draft.freq,weekday:wk,last,created:Date.now(),count:0,paused:null});
   closeForm();
 });
-$('scrim').addEventListener('click',e=>{if(e.target===$('scrim'))closeForm()});
+/* the tap that opened the sheet also fires a click on the backdrop; ignore it */
+$('scrim').addEventListener('click',e=>{if(e.target===$('scrim')&&performance.now()-formAt>450)closeForm()});
 
 /* ---------- page actions ---------- */
 function goTab(t){tab=t;confirmReset=false;backup=null;try{localStorage.setItem(TABK,tab)}catch(_){}render();scrollTo(0,0)}
