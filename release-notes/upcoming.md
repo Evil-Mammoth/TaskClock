@@ -3,7 +3,7 @@
 **A test build of Simmer v3.** It's still being cooked, so expect rough edges. Your stable v2 app stays on the Releases page.
 
 ### New in v3
-- **The Bulletin board is now the Chopping Block.** Same one-off tasks, new name. Its tab at the bottom now says **Block**, in the same blue.
+- **The Bulletin board is now the Chopping Block.** Same one-off tasks, new name. Its tab at the bottom now says **Block**, in the same blue, and the page title sits on two lines (Chopping / Block) so it clears the pot buddy.
 - **Clean up the Chopping Block history.** Each finished one-off now has a small **×** to delete it, and there's a **Clear history** button at the bottom (it asks first). Changed your mind? Tap **Undo**.
 - **History shows when, not how long.** Finished one-offs now show the day and time you finished them, like "Mon, Dec 14, 8:36 AM", instead of how long they took.
 - **The Chopping Block title shimmers blue.** It flows like the burning Simmer title, in the same blue as its bars.

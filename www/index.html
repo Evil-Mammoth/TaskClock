@@ -523,7 +523,7 @@ function render(){
   }else if(tab==='oneoff'){
     const ts=list('oneoff').sort((a,b)=>a.last-b.last);
     const hist=Object.values(tasks).filter(t=>t.freq==='oneoff'&&t.done).sort((a,b)=>b.done-a.done);
-    h=`<h1 class="flame ice">Chopping Block</h1><p class="sub">One-off things to keep track of. The clock shows time since you added them.</p>`;
+    h=`<h1 class="flame ice">Chopping<br>Block</h1><p class="sub">One-off things to keep track of. The clock shows time since you added them.</p>`;
     h+=rows(ts,'Nothing pinned up. Turn the knob and pick One-off.');
     const yr=new Date().getFullYear(),fin=ms=>{const d=new Date(ms);return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',...(d.getFullYear()!==yr?{year:'numeric'}:{})})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
     h+=`<h2>History<span class="n">${hist.length}</span></h2>`;
