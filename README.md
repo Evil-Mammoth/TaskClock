@@ -12,7 +12,9 @@ instead of a static to-do list.
 - Pause everything (sick days, vacation) and reset all clocks
 - Runs fully offline. Tasks are saved on the phone, no account needed
 - Backup and restore from Settings
-- v2: every-other-day tasks, a done sound you can pick or upload, swipe between pages
+- Priority and morning/night tags, snooze, streaks and history, custom repeats
+- Home screen widget, a done sound you can pick or upload, automatic backup file
+- A little pot buddy who gets stressed as your tasks boil over
 
 ## Install on an Android phone
 
@@ -33,10 +35,10 @@ still use that name, which keeps updates installing over older versions.)
 
 ## Versions
 
-- **`main` is the stable app.** Right now that's v1 (Simmer 1.0.4).
-- **Each big version is built on its own branch.** v2 is being built on
-  `claude/project-thread-ypsp6v`. Its builds are published as **pre-releases**
-  named "(v2 test build)". When v2 is ready it gets merged into `main`.
+- **`main` is the stable app.** Right now that's v2. v1 (Simmer 1.0.4) stays on the Releases page as the previous stable version.
+- **Each big version is built on its own branch** and published as
+  **pre-releases** named "(... test build)" until it's merged into `main`.
+  v2 was built on `claude/project-thread-ypsp6v`.
 - **Version numbers:** the first number is the big version (1, 2, ...). The last
   number goes up with every build (2.0.13, 2.0.15, ...). It's the GitHub build
   number, which is why it can skip.
