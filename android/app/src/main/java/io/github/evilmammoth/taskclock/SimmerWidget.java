@@ -29,7 +29,8 @@ public class SimmerWidget extends AppWidgetProvider {
     static final int[] TIMES = { R.id.time1, R.id.time2, R.id.time3 };
 
     static class Item {
-        String name; long elapsed; boolean over; int lvl; double r;
+        String name; long elapsed; boolean over; int lvl; double r; boolean prio;
+        boolean hot() { return prio && (over || r >= 0.5); }
     }
 
     @Override
@@ -76,6 +77,7 @@ public class SimmerWidget extends AppWidgetProvider {
                         long step = freq.equals("weekly") ? 2 * DAY : freq.equals("monthly") ? 7 * DAY : DAY;
                         Item it = new Item();
                         it.name = t.optString("name", "");
+                        it.prio = t.optBoolean("prio", false);
                         it.elapsed = Math.max(0, now - last);
                         it.r = (double) it.elapsed / Math.max(1, due - last);
                         it.over = it.r >= 1;
@@ -87,6 +89,7 @@ public class SimmerWidget extends AppWidgetProvider {
         } catch (Exception ignored) { }
 
         items.sort((a, b) -> {
+            if (a.hot() != b.hot()) return a.hot() ? -1 : 1;
             if (a.over != b.over) return a.over ? -1 : 1;
             if (a.lvl != b.lvl) return b.lvl - a.lvl;
             return Double.compare(b.r, a.r);
@@ -101,7 +104,7 @@ public class SimmerWidget extends AppWidgetProvider {
             if (i < items.size()) {
                 Item it = items.get(i);
                 v.setViewVisibility(ROWS[i], View.VISIBLE);
-                v.setTextViewText(NAMES[i], it.name);
+                v.setTextViewText(NAMES[i], (it.prio ? "\u2605 " : "") + it.name);
                 v.setTextViewText(TIMES[i], dh(it.elapsed));
                 v.setInt(ROWS[i], "setBackgroundResource", bg(it));
             } else {

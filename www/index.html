@@ -17,6 +17,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
 main{max-width:640px;margin:0 auto;padding:16px 14px calc(170px + env(safe-area-inset-bottom))}
 h1{font-size:34px;line-height:1.05;margin:8px 0 4px;font-weight:700;letter-spacing:-.02em}
+.tag{margin:2px 0 6px;font-weight:600;font-size:17px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.tag span{color:var(--mute);font-weight:400;font-size:14px}
 .sub{color:var(--mute);margin:0 0 14px;font-size:15px}
 .sub b{color:#e5484d}
 h2{font-size:15px;font-weight:600;margin:20px 0 8px;display:flex;gap:8px;align-items:center}
@@ -35,6 +36,7 @@ h2 .n{color:var(--mute);font-weight:400}
 .b.b2{font-size:14px;letter-spacing:-.5px}
 .b{flex:none;width:40px;height:40px;border-radius:50%;background:rgb(0 0 0/.35);display:grid;place-items:center;font-weight:700;font-size:16px;text-shadow:none}
 .nm{flex:1;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.star{color:#ffd54a;margin-right:5px}
 .nm>i{font-style:normal;display:inline-block}
 .nm.mq{text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 10px),transparent)}
 .nm.mq>i{padding:0 4px;animation:mq var(--mqt,8s) ease-in-out infinite}
@@ -228,6 +230,14 @@ const Q={
   done:["Heat turned down.","Back to a simmer.","Off the boil.","Stirred and settled.","Lid's back on."],
   saved:["Saved it from boiling over!","Crisis averted. Wipe the stove.","Phew, caught it just in time."]
 };
+const EMPTY={
+  calmGroup:["All {g} tasks are simmering nicely.","Every {g} pot is on low. Lovely.","No {g} pots need stirring.","{G} burners are calm.","Nothing {g} is bubbling over."],
+  noOver:["Nothing boiling over.","No spills on this stove.","Not a single pot boiling over.","Zero smoke. Zero alarms.","The stove is spotless."],
+  noTodo:["Nothing bubbling yet.","No pots warming up.","All quiet on the back burner.","Nothing needs a stir yet.","Lids are staying put."],
+  noUp:["Nothing freshly off the heat.","No pots cooling down right now.","Nothing just finished. Go cook something.","The cooling rack is empty.","Nothing resting right now."]
+};
+/* a different line per section, steady through the day */
+function quip(kind,key,g=''){const a=EMPTY[kind],i=(pick(a.map((_,i)=>i),day()+kind)+Math.max(0,['daily','weekly','monthly'].indexOf(key)))%a.length;return a[i].replace('{g}',g).replace('{G}',g.charAt(0).toUpperCase()+g.slice(1))}
 const day=()=>new Date().toDateString();
 const pick=(a,seed=day())=>{let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))|0;return a[Math.abs(h)%a.length]};
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -235,10 +245,12 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 /* ---------- rendering ---------- */
 function row(t){
   const k=KIND[t.freq]||KIND.daily;
-  return `<div class="row" data-id="${esc(t.id)}"><div class="pill" data-hold="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(t.name)}. Press and hold to complete, tap to edit"><div class="fill"></div><div class="hold"></div><span class="b${t.freq==='daily'&&t.every>1?' b2':''}">${t.freq==='daily'&&t.every>1?t.every+'D':k.b}</span><span class="nm"><i>${esc(t.name)}</i></span><span class="tm"></span></div></div>`;
+  return `<div class="row" data-id="${esc(t.id)}"><div class="pill" data-hold="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(t.name)}. Press and hold to complete, tap to edit"><div class="fill"></div><div class="hold"></div><span class="b${t.freq==='daily'&&t.every>1?' b2':''}">${t.freq==='daily'&&t.every>1?t.every+'D':k.b}</span><span class="nm"><i>${t.prio?'<span class="star" aria-label="Priority">★</span>':''}${esc(t.name)}</i></span><span class="tm"></span></div></div>`;
 }
 const rows=(arr,empty)=>arr.length?`<div class="rows">${arr.map(row).join('')}</div>`:`<div class="empty">${empty}</div>`;
-const byUrg=(a,b)=>{const x=st(a),y=st(b);return (y.over-x.over)||(y.lvl-x.lvl)||(y.r-x.r)};
+const avail=t=>{const s=st(t);return s.sec==='over'||s.sec==='todo'};
+const hot=t=>!!t.prio&&avail(t);
+const byUrg=(a,b)=>{const x=st(a),y=st(b);return (hot(b)-hot(a))||(y.over-x.over)||(y.lvl-x.lvl)||(y.r-x.r)};
 function sections(){return Object.values(tasks).map(t=>t.id+st(t).sec+(t.done?1:0)).sort().join()+tab+(cfg.pausedAt?1:0)}
 
 function render(){
@@ -251,21 +263,22 @@ function render(){
     const worst=Math.max(-1,...all.filter(t=>t.freq!=='oneoff').map(t=>st(t).over?st(t).lvl:-1));
     const mood=worst>=3?'boil':worst>=1?'hot':'warm';
     const sub=all.length?(over?`<b>${over} overdue</b>. ${pick(Q[mood],day()+mood)} Hold a bar to turn down the heat.`:pick(Q.calm)):'Nothing on the stove yet. Tap + Add to put something on.';
-    h=`<h1>Simmer</h1><p class="sub">${sub}</p>${banner}`;
+    h=`<h1>Simmer</h1><p class="tag">What's cooking today<span>${new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</span></p><p class="sub">${sub}</p>${banner}`;
     for(const f of ['daily','weekly','monthly']){
       const ts=list(f);if(!ts.length)continue;
       const top=ts.filter(t=>['over','todo'].includes(st(t).sec)).sort(byUrg).slice(0,3);
-      h+=`<h2><span style="color:${heatColor(groupHeat(ts))}">${KIND[f].l}</span><span class="n">${top.length} of ${ts.length} need you</span></h2>`+rows(top,`All ${KIND[f].l.toLowerCase()} tasks are simmering nicely.`);
+      h+=`<h2><span style="color:${heatColor(groupHeat(ts))}">${KIND[f].l}</span><span class="n">${top.length} of ${ts.length} need you</span></h2>`+rows(top,quip('calmGroup',f,KIND[f].l.toLowerCase()));
     }
     const b=list('oneoff');
     if(b.length)h+=`<h2>Bulletin board<span class="n">${b.length}</span></h2>`+rows(b.sort((a,c)=>a.last-c.last).slice(0,3),'');
     if(!all.length)h+=`<div class="card"><h3>How it works</h3><p>Every task is a health bar. It starts full and green, drains as time passes, then turns yellow, orange and red the longer you leave it overdue. The clock on the right counts up since you last did it.</p><button class="btn" data-act="add">Add a task</button></div>`;
   }else if(KIND[tab]&&tab!=='oneoff'){
-    const ts=list(tab).sort(byUrg),g=s=>ts.filter(t=>st(t).sec===s);
+    const ts=list(tab).sort(byUrg),pr=ts.filter(hot),g=s=>ts.filter(t=>st(t).sec===s&&!hot(t));
     h=`<h1 style="color:${heatColor(groupHeat(ts))}">${KIND[tab].l}</h1><p class="sub">${ts.length} task${ts.length===1?'':'s'}</p>${banner}`;
-    h+=`<h2>Overdue<span class="n">${g('over').length}</span></h2>`+rows(g('over'),'Nothing boiling over.');
-    h+=`<h2>To do<span class="n">${g('todo').length}</span></h2>`+rows(g('todo'),'Nothing bubbling yet.');
-    h+=`<h2>Upcoming<span class="n">${g('up').length}</span></h2>`+rows(g('up'),ts.length?'Nothing freshly off the heat.':`No ${KIND[tab].l.toLowerCase()} pots on the stove yet. Tap + Add.`);
+    if(pr.length)h+=`<h2><span class="star">★</span>Priority<span class="n">${pr.length}</span></h2>`+rows(pr,'');
+    h+=`<h2>Overdue<span class="n">${g('over').length}</span></h2>`+rows(g('over'),quip('noOver',tab));
+    h+=`<h2>To do<span class="n">${g('todo').length}</span></h2>`+rows(g('todo'),quip('noTodo',tab));
+    h+=`<h2>Upcoming<span class="n">${g('up').length}</span></h2>`+rows(g('up'),ts.length?quip('noUp',tab):`No ${KIND[tab].l.toLowerCase()} pots on the stove yet. Tap + Add.`);
   }else if(tab==='oneoff'){
     const ts=list('oneoff').sort((a,b)=>a.last-b.last);
     const hist=Object.values(tasks).filter(t=>t.freq==='oneoff'&&t.done).sort((a,b)=>b.done-a.done);
@@ -403,6 +416,7 @@ function drawForm(){
   ${d.freq==='daily'?(()=>{const ev=d.every>1?d.every:1,mode=d.custom||ev>2?'c':String(ev);return `<div><div class="cap">Repeat</div><div class="seg">${[['1','Every day'],['2','Every other day'],['c','Custom']].map(([v,l])=>`<button type="button" data-ev="${v}" aria-pressed="${mode===v}">${l}</button>`).join('')}</div>${mode==='c'?`<label style="margin-top:8px">Every how many days?<select class="inp" id="fEvery">${Array.from({length:29},(_,i)=>i+2).map(n=>`<option value="${n}" ${ev===n?'selected':''}>Every ${n} days</option>`).join('')}</select></label>`:''}</div>`})():''}
   ${d.freq==='monthly'?`<label>Due on<select class="inp" id="fMday"><option value="">Same date a month after it's done</option>${Array.from({length:31},(_,i)=>i+1).map(n=>`<option value="${n}" ${d.monthDay===n?'selected':''}>The ${n}${n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th'} of every month</option>`).join('')}</select></label>`:''}
   ${d.freq==='weekly'?`<div><div class="cap">Due on</div><div class="seg">${[['','Any']].concat(WD.map((w,i)=>[i,w])).map(([v,l])=>`<button type="button" data-wd="${v}" aria-pressed="${String(d.weekday??'')===String(v)}">${l}</button>`).join('')}</div></div>`:''}
+  ${d.freq!=='oneoff'?`<div><div class="cap">Priority</div><div class="seg"><button type="button" data-pr="0" aria-pressed="${!d.prio}">Normal</button><button type="button" data-pr="1" aria-pressed="${!!d.prio}">★ Priority</button></div></div>`:''}
   <label>${d.freq==='oneoff'?'Added':'Last done'}<input id="fLast" type="datetime-local" value="${toLocal(d.last)}"></label>
   <div class="two"><button type="button" class="btn ghost" data-act="cancel">Cancel</button><button type="submit" class="btn">Save</button></div>
   ${t&&!t.done&&t.freq!=='oneoff'?histHtml(t):''}
@@ -417,8 +431,8 @@ function histHtml(t){
 const formOpen=()=>$('scrim').classList.contains('on');
 const closeForm=()=>{$('scrim').classList.remove('on');editing=null};
 $('form').addEventListener('click',e=>{
-  const k=e.target.closest('[data-k]'),w=e.target.closest('[data-wd]'),ev=e.target.closest('[data-ev]'),a=e.target.closest('[data-act]');
-  if(k||w||ev){keepDraft();
+  const k=e.target.closest('[data-k]'),w=e.target.closest('[data-wd]'),ev=e.target.closest('[data-ev]'),pr=e.target.closest('[data-pr]'),a=e.target.closest('[data-act]');
+  if(k||w||ev||pr){keepDraft();if(pr)draft.prio=pr.dataset.pr==='1';
     if(k)draft.freq=k.dataset.k;if(w)draft.weekday=w.dataset.wd===''?null:+w.dataset.wd;
     if(ev){if(ev.dataset.ev==='c'){draft.custom=true;if(!(draft.every>2))draft.every=3}else{draft.custom=false;draft.every=+ev.dataset.ev}}
     drawForm()}
@@ -440,7 +454,8 @@ $('form').addEventListener('submit',e=>{
   const t=editing&&tasks[editing];
   keepDraft();
   const wk=draft.freq==='weekly'?draft.weekday:null,every=draft.freq==='daily'&&draft.every>1?draft.every:1,monthDay=draft.freq==='monthly'&&draft.monthDay||null;
-  save(t?{...t,name,freq:draft.freq,weekday:wk,every,monthDay,last}:{id:uid(),name,freq:draft.freq,weekday:wk,every,monthDay,last,created:Date.now(),count:0,paused:null});
+  const prio=draft.freq!=='oneoff'&&!!draft.prio;
+  save(t?{...t,name,freq:draft.freq,weekday:wk,every,monthDay,prio,last}:{id:uid(),name,freq:draft.freq,weekday:wk,every,monthDay,prio,last,created:Date.now(),count:0,paused:null});
   closeForm();
 });
 /* the tap that opened the sheet also fires a click on the backdrop; ignore it */
