@@ -24,7 +24,7 @@ h2 .n{color:var(--mute);font-weight:400}
 .paused-banner{background:#3b82f6;color:#fff;border-radius:14px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .paused-banner button{min-height:40px;border:0;border-radius:10px;padding:0 12px;background:#fff;color:#1d4ed8;font-weight:600}
 .rows{display:grid;gap:8px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px;align-items:center}
+.row{display:block}
 .pill{position:relative;height:52px;border-radius:26px;background:var(--track);overflow:hidden;display:flex;align-items:center;gap:8px;padding:0 14px 0 6px;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;cursor:pointer;text-shadow:0 1px 2px rgb(0 0 0/.55)}
 .pill>*{position:relative;z-index:2}
 .pill .fill{position:absolute;inset:0 auto 0 0;z-index:0;border-radius:26px;transition:width .6s,background-color .6s}
@@ -42,9 +42,8 @@ h2 .n{color:var(--mute);font-weight:400}
 .tm{flex:none;font-weight:600;font-variant-numeric:tabular-nums;font-size:15px;padding-left:10px;border-left:2px solid rgb(255 255 255/.5)}
 .pill.paused{opacity:.55}
 .pill.paused .tm::after{content:" ❚❚";font-size:11px}
-.chk{width:48px;height:48px;border-radius:50%;border:3px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.chk svg{width:22px;height:22px;stroke:var(--mute);stroke-width:3;fill:none}
-.chk.holding{border-color:var(--go)}.chk.holding svg{stroke:var(--go)}
+select.inp,.file{width:100%;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:0 10px}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .empty{color:var(--mute);background:var(--card);border-radius:14px;padding:14px 16px;font-size:15px}
 .legend{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0 4px}
 .legend span{flex:1}
@@ -113,7 +112,7 @@ const AppP=native&&Cap.Plugins&&Cap.Plugins.App;
 function load(raw){try{const c=JSON.parse(raw||'{}');if(c&&c.tasks&&typeof c.tasks==='object'){tasks=c.tasks;cfg=c.cfg||{pausedAt:null};return true}}catch(e){}return false}
 try{tab=localStorage.getItem(TABK)||'home'}catch(e){}
 try{load(localStorage.getItem(LS))}catch(e){}
-const cache=()=>{const s=JSON.stringify({tasks,cfg});try{localStorage.setItem(LS,s)}catch(e){}if(Prefs)Prefs.set({key:LS,value:s}).catch(()=>{})};
+const cache=()=>{const s=JSON.stringify({tasks,cfg});if(typeof scheduleAlerts==='function')scheduleAlerts();try{localStorage.setItem(LS,s)}catch(e){}if(Prefs)Prefs.set({key:LS,value:s}).catch(()=>{})};
 
 /* ---------- time maths ---------- */
 const nowFor=t=>t.paused||cfg.pausedAt||Date.now();
@@ -143,6 +142,101 @@ function dhm(ms){const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%
 function rel(ms){const h=ms/36e5;return h<1?Math.max(1,Math.round(ms/6e4))+' min':h<48?Math.round(h)+' h':Math.round(h/24)+' days'}
 const list=f=>Object.values(tasks).filter(t=>!t.done&&(!f||t.freq===f));
 
+/* ---------- haptics ---------- */
+const Hap=native&&Cap.Plugins&&Cap.Plugins.Haptics;
+function buzz(kind){
+  try{
+    if(Hap){kind==='done'?Hap.notification({type:'SUCCESS'}).catch(()=>{}):Hap.impact({style:'LIGHT'}).catch(()=>{});return}
+    if(navigator.vibrate)navigator.vibrate(kind==='done'?30:8);
+  }catch(_){}
+}
+
+/* ---------- done sound ---------- */
+const SOUNDS={pop:'Pop',ding:'Ding',bubble:'Bubbles',lid:'Pot lid clink',none:'No sound'};
+const SK='simmer.sound';let soundData=null,ac=null;
+try{soundData=localStorage.getItem(SK)}catch(_){}
+function unlockAudio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(_){}}
+function tone(f0,f1,t0,dur,type='sine',vol=.25){
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;
+  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02);
+}
+function playDone(test){
+  const k=cfg.sound||'pop';
+  try{
+    if(k==='none'){if(test)flash('No sound is picked.');return}
+    if(k==='custom'&&soundData){const a=new Audio(soundData);a.play().catch(()=>{});return}
+    unlockAudio();if(!ac)return;
+    if(k==='pop'){tone(380,1400,0,.09,'sine',.35);tone(900,500,.05,.12,'triangle',.12)}
+    if(k==='ding'){tone(1320,1310,0,.9,'sine',.25);tone(2640,2620,0,.5,'sine',.06)}
+    if(k==='bubble')[0,.08,.15,.24,.3].forEach((d,i)=>tone(300+i*90,900+i*150,d,.07,'sine',.22));
+    if(k==='lid'){tone(2100,2050,0,.5,'triangle',.18);tone(3150,3100,0,.35,'sine',.07);tone(2100,2050,.14,.4,'triangle',.1)}
+  }catch(_){}
+}
+function setSound(k){cfg={...cfg,sound:k};saveCfg();unlockAudio();playDone(true)}
+document.addEventListener('change',e=>{
+  if(e.target.id==='snd')setSound(e.target.value);
+  if(e.target.id==='sndFile'){
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    if(f.size>2*1024*1024){flash('That file is over 2 MB. Try a shorter clip.');return}
+    const rd=new FileReader();
+    rd.onload=()=>{
+      const url=rd.result,test=new Audio(url);
+      test.play().then(()=>{
+        soundData=url;try{localStorage.setItem(SK,url)}catch(_){flash('That sound is too big to save. Try a shorter clip.');return}
+        if(Prefs)Prefs.set({key:SK,value:url}).catch(()=>{});
+        cfg={...cfg,sound:'custom',soundName:f.name.replace(/\.[^.]+$/,'').slice(0,40)};saveCfg();flash('New done sound saved.');
+      }).catch(()=>flash('Your phone can\'t play that file. Try an MP3 or OGG.'));
+    };
+    rd.readAsDataURL(f);
+  }
+});
+if(Prefs&&!soundData)Prefs.get({key:SK}).then(r=>{if(r&&r.value){soundData=r.value;try{localStorage.setItem(SK,r.value)}catch(_){}}}).catch(()=>{});
+
+/* ---------- boil-over alerts (on-phone notifications) ---------- */
+const LN=native&&Cap.Plugins&&Cap.Plugins.LocalNotifications;
+const ALERT=[
+  ['is starting to bubble','It\'s due now. Give it a stir?'],
+  ['is rolling to a boil','It\'s been waiting a while. Turn down the heat?'],
+  ['has the lid rattling','Getting hot in here. Take it off the stove?'],
+  ['is boiling over!','Grab a pot holder. This one has been left the longest.']
+];
+const morning=ms=>{const d=new Date(ms),h=d.getHours();if(h>=22){d.setDate(d.getDate()+1);d.setHours(8,0,0,0)}else if(h<8)d.setHours(8,0,0,0);return d.getTime()};
+let alertT=null;
+function scheduleAlerts(){clearTimeout(alertT);alertT=setTimeout(doSchedule,800)}
+async function doSchedule(){
+  if(!LN)return;
+  try{
+    const pend=await LN.getPending();
+    if(pend&&pend.notifications&&pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+    if(!cfg.alerts||cfg.pausedAt)return;
+    const now=Date.now(),out=[];let id=1;
+    for(const t of Object.values(tasks)){
+      if(t.freq==='oneoff'||t.done||t.paused)continue;
+      const due=dueAt(t);
+      for(let k=0;k<4;k++){
+        const at=morning(due+k*KIND[t.freq].step);
+        if(at<=now+6e4)continue;
+        out.push({id:id++,title:`${t.name} ${ALERT[k][0]}`,body:ALERT[k][1],channelId:'boil',schedule:{at:new Date(at),allowWhileIdle:true},extra:{task:t.id}});
+      }
+    }
+    out.sort((a,b)=>a.schedule.at-b.schedule.at);
+    if(out.length)await LN.schedule({notifications:out.slice(0,60)});
+  }catch(_){}
+}
+async function enableAlerts(){
+  if(!LN){flash('Alerts only work in the Android app.');return}
+  try{
+    let p=await LN.checkPermissions();
+    if(p.display!=='granted')p=await LN.requestPermissions();
+    if(p.display!=='granted'){flash('Notifications are blocked. Allow them for Simmer in your phone\'s Settings, then try again.');return}
+    await LN.createChannel({id:'boil',name:'Boil-over alerts',description:'When a task starts boiling over',importance:4,vibration:true}).catch(()=>{});
+    cfg={...cfg,alerts:true,alertsAsked:true};saveCfg();flash('Alerts on. Simmer will tell you when things start to bubble.');
+  }catch(_){flash('Could not turn on alerts.')}
+}
+if(LN&&LN.addListener)LN.addListener('localNotificationActionPerformed',()=>{goTab('home')});
+
 /* ---------- kitchen quips ---------- */
 const Q={
   calm:["Everything's at a gentle simmer.","Low and slow. Nice work.","Not a bubble out of place.","Calm kitchen. Enjoy it.","All pots behaving."],
@@ -157,10 +251,9 @@ const pick=(a,seed=day())=>{let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 
 /* ---------- rendering ---------- */
-const CHK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function row(t){
   const k=KIND[t.freq]||KIND.daily;
-  return `<div class="row" data-id="${esc(t.id)}"><div class="pill" data-hold="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(t.name)}. Press and hold to complete, tap to edit"><div class="fill"></div><div class="hold"></div><span class="b">${k.b}</span><span class="nm"><i>${esc(t.name)}</i></span><span class="tm"></span></div><button class="chk" data-hold="${esc(t.id)}" aria-label="Hold to complete ${esc(t.name)}">${CHK}</button></div>`;
+  return `<div class="row" data-id="${esc(t.id)}"><div class="pill" data-hold="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(t.name)}. Press and hold to complete, tap to edit"><div class="fill"></div><div class="hold"></div><span class="b">${k.b}</span><span class="nm"><i>${esc(t.name)}</i></span><span class="tm"></span></div></div>`;
 }
 const rows=(arr,empty)=>arr.length?`<div class="rows">${arr.map(row).join('')}</div>`:`<div class="empty">${empty}</div>`;
 const byUrg=(a,b)=>{const x=st(a),y=st(b);return (y.over-x.over)||(y.lvl-x.lvl)||(y.r-x.r)};
@@ -202,6 +295,8 @@ function render(){
     h=`<h1>Settings</h1><p class="sub">Everything is saved on this phone. No account, no internet needed.</p>`;
     h+=`<div class="card"><h3>Pause everything</h3><p>Sick or on vacation? Turn off all the burners and freeze every clock. When you resume, they pick up where they stopped.</p>${cfg.pausedAt?`<p>Paused since ${new Date(cfg.pausedAt).toLocaleString()}.</p><button class="btn" data-act="resumeAll">Resume all clocks</button>`:`<button class="btn" data-act="pauseAll">Pause all clocks</button>`}</div>`;
     h+=`<div class="card"><h3>Reset all clocks</h3><p>Start every daily, weekly and monthly task fresh from now, without counting it as done. Use this after a long break.</p>${confirmReset?`<div class="btns"><button class="btn warn" data-act="resetAll">Yes, reset all</button><button class="btn ghost" data-act="noReset">Cancel</button></div>`:`<button class="btn ghost" data-act="askReset">Reset all clocks</button>`}</div>`;
+    h+=`<div class="card"><div class="sw"><h3>Boil-over alerts</h3><button class="btn ${cfg.alerts?'ghost':''}" style="width:auto;padding:0 16px" data-act="${cfg.alerts?'alertsOff':'alertsOn'}">${cfg.alerts?'Turn off':'Turn on'}</button></div><p>${cfg.alerts?'On.':'Off.'} Your phone buzzes when a task starts bubbling, then again as it gets closer to boiling over. Alerts that would land at night (10 pm to 8 am) wait until 8 am.</p>${native?'':'<p>Alerts only work in the Android app.</p>'}</div>`;
+    h+=`<div class="card"><h3>Done sound</h3><p>Plays when you finish a task.</p><select class="inp" id="snd">${Object.entries(SOUNDS).map(([k,v])=>`<option value="${k}" ${(cfg.sound||'pop')===k?'selected':''}>${v}</option>`).join('')}${soundData?`<option value="custom" ${cfg.sound==='custom'?'selected':''}>Your sound: ${esc(cfg.soundName||'uploaded')}</option>`:''}</select><div class="btns"><button class="btn ghost" data-act="testSnd">Play it</button><button class="btn ghost" data-act="pickSnd">Upload a sound</button></div><p style="margin-top:8px">Upload an MP3, OGG or other sound file from your phone, up to 2 MB. Short clips work best.</p><input type="file" id="sndFile" accept="audio/*,.mp3,.ogg,.wav,.m4a" hidden></div>`;
     h+=`<div class="card"><h3>Back up your tasks</h3><p>Uninstalling the app deletes your tasks. Copy a backup first and keep it somewhere safe, like a note or an email to yourself. To restore, paste it here and tap Restore.</p>${backup===null?`<div class="btns"><button class="btn ghost" data-act="exportB">Copy backup</button><button class="btn ghost" data-act="importB">Restore a backup</button></div>`:`<textarea id="bk" spellcheck="false" placeholder="Paste your backup here">${esc(backup)}</textarea><div class="btns">${backup?'':'<button class="btn" data-act="restoreB">Restore</button>'}<button class="btn ghost" data-act="closeB">Done</button></div>`}</div>`;
     h+=`<div class="card"><h3>How the colours work</h3><div class="legend">${[0,.25,.5,.75].map(r=>`<span style="background:hsl(${135-80*r} 72% 42%)"></span>`).join('')}<span style="background:hsl(46 95% 46%)"></span><span style="background:hsl(26 95% 50%)"></span><span style="background:hsl(4 82% 50%)"></span><span style="background:hsl(354 85% 38%)"></span></div><div class="lgl"><span>Simmering</span><span>Bubbling</span><span>Boiling over</span></div><p style="margin-top:10px">Bars drain from green toward yellow until due. Once overdue they step to orange and red: a daily task every day, a weekly task every two days, a monthly task every week.</p></div>`;
   }
@@ -246,7 +341,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 function complete(id,el){
   const t=tasks[id];if(!t)return;const prev={...t};
-  burst(el);
+  burst(el);playDone();
   if(t.freq==='oneoff'){save({...t,done:Date.now()});flash(`${t.name} is off the board. One less pot on the stove.`,()=>save(prev));return}
   const s0=st(t);
   save({...t,last:Date.now(),paused:null,count:(t.count||0)+1});
@@ -257,24 +352,24 @@ function complete(id,el){
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function startHold(e){
   const tgt=e.target.closest('[data-hold]');if(!tgt||e.button>0)return;
-  const id=tgt.dataset.hold,r=tgt.closest('.row'),pill=r.querySelector('.pill'),bar=pill.querySelector('.hold'),chk=r.querySelector('.chk');
-  holding={id,pill,bar,chk,x:e.clientX,y:e.clientY,t0:performance.now(),isPill:tgt===pill,done:false};
-  chk.classList.add('holding');
+  const id=tgt.dataset.hold,pill=tgt,bar=pill.querySelector('.hold');
+  holding={id,pill,bar,x:e.clientX,y:e.clientY,t0:performance.now(),done:false};
+  unlockAudio();
   const step=()=>{if(!holding||holding.id!==id)return;const k=Math.min(1,(performance.now()-holding.t0)/HOLD_MS);
     bar.style.width=(k>.12?k*100:0)+'%';
     /* jitter that builds up until the pop */
     if(k>.12&&!reduceMotion){const a=Math.pow((k-.12)/.88,1.6),r=()=>Math.random()*2-1;
       pill.style.transform=`translate(${(r()*3.2*a).toFixed(2)}px,${(r()*1.6*a).toFixed(2)}px) rotate(${(r()*1.1*a).toFixed(2)}deg) scale(${(1+.025*a).toFixed(3)})`}
-    if(k>=1){holding.done=true;if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){};const h=holding;endHold();complete(id,h.pill);return}
+    if(k>=1){holding.done=true;buzz('done');const h=holding;endHold();complete(id,h.pill);return}
     requestAnimationFrame(step)};
   requestAnimationFrame(step);
 }
 function endHold(e){
   if(!holding)return;const h=holding;holding=null;
-  h.bar.style.width='0';h.chk.classList.remove('holding');h.pill.style.transform='';
+  h.bar.style.width='0';h.pill.style.transform='';
   if(e&&e.type==='pointerup'&&!h.done){
     const quick=performance.now()-h.t0<300;
-    if(quick&&h.isPill)openForm(h.id);else if(quick)flash('Press and hold to take it off the heat');
+    if(quick)openForm(h.id);
   }
   if(sections()!==sig)render();
 }
@@ -368,7 +463,9 @@ function showTab(t){tab=t;confirmReset=false;backup=null;try{localStorage.setIte
 let door=0;
 function goTab(t){
   const from=TABS.indexOf(tab),to=TABS.indexOf(t),m=$('main');
-  if(t===tab||reduceMotion||!m.animate||from<0||to<0)return showTab(t);
+  if(t!==tab&&(reduceMotion||!m.animate||from<0||to<0)){buzz('page');return showTab(t)}
+  if(t===tab)return showTab(t);
+  buzz('page');
   const dir=to>from?1:-1,my=++door,P='perspective(1100px) ';
   m.getAnimations().forEach(a=>a.cancel());
   m.animate([{transform:P+'rotateY(0deg)',opacity:1},{transform:P+`rotateY(${-70*dir}deg)`,opacity:.15}],{duration:150,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'})
@@ -380,6 +477,10 @@ $('bar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(
 $('main').addEventListener('click',async e=>{
   const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
   if(act==='add')openForm();
+  if(act==='alertsOn')enableAlerts();
+  if(act==='alertsOff'){cfg={...cfg,alerts:false};saveCfg();flash('Alerts off. The stove stays quiet.')}
+  if(act==='testSnd'){unlockAudio();playDone(true)}
+  if(act==='pickSnd')$('sndFile').click();
   if(act==='pauseAll'){cfg={...cfg,pausedAt:Date.now()};saveCfg();flash('Burners off. All clocks paused.')}
   if(act==='resumeAll'){const dur=Date.now()-cfg.pausedAt;for(const t of Object.values(tasks))if(!t.paused&&!t.done&&t.freq!=='oneoff')tasks[t.id]={...t,last:t.last+dur};cfg={...cfg,pausedAt:null};saveCfg();flash('Burners back on. Clocks running again.')}
   if(act==='askReset'){confirmReset=true;render()}
@@ -406,6 +507,8 @@ if(AppP)AppP.addListener('backButton',()=>{
 });
 
 render();
+if(LN&&cfg.alerts===undefined&&!cfg.alertsAsked)setTimeout(()=>{cfg={...cfg,alertsAsked:true};enableAlerts().finally(()=>{cache();render()})},1500);
+else scheduleAlerts();
 
 /* Load the durable copy from Android app storage. */
 if(Prefs)Prefs.get({key:LS}).then(r=>{
