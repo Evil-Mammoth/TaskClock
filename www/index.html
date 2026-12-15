@@ -32,7 +32,7 @@ h1{font-size:34px;line-height:1.05;margin:8px 0 4px;font-weight:700;letter-spaci
 /* the Simmer title burns: a fire gradient that flows left to right through the letters */
 h1.flame{background:linear-gradient(90deg,#b91c1c,#ef4444,#f97316,#fbbf24,#f97316,#ef4444,#b91c1c);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:flame 3s linear infinite;width:max-content}
 @keyframes flame{from{background-position:200% 0}to{background-position:0 0}}
-/* the Bulletin board title flows the same way, in the board's blue */
+/* the Chopping Block title flows the same way, in the block's blue */
 h1.flame.ice{background-image:linear-gradient(90deg,hsl(215 45% 30%),hsl(215 45% 40%),hsl(215 45% 48%),hsl(205 80% 70%),hsl(215 45% 48%),hsl(215 45% 40%),hsl(215 45% 30%))}
 @media (prefers-reduced-motion:reduce){h1.flame{animation:none}}
 .tag{margin:2px 0 6px;font-weight:600;font-size:17px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.tag span{color:var(--mute);font-weight:400;font-size:14px}
@@ -444,7 +444,7 @@ function statsPage(){
   h+=lb.length?`<div class="lb">${lb.map(t=>{const o=onTime(t,0),pc=o.n?Math.round(o.ok/o.n*100):null,k=KIND[t.freq];
     return `<div><span class="bd" style="background:${heatColor(groupHeat([t]))}">${t.freq==='daily'&&t.every>1?t.every+'D':k.b}</span><div class="nm2"><div>${esc(t.name)}</div><span>Best ${t.best||0} · Done ${t.count||0} time${t.count===1?'':'s'}${pc!=null?` · ${pc}% on time`:''}</span>${pc!=null?`<div class="ontime"><i style="width:${pc}%"></i></div>`:''}</div><span class="sk${t.streak?'':' cold'}">${t.streak?'🔥 '+t.streak:'0'}</span></div>`}).join('')}</div>`:`<div class="empty">Add a daily, weekly or monthly task and finish it to start a streak.</div>`;
   const doneB=S.all.filter(t=>t.freq==='oneoff'&&t.done).length;
-  if(doneB)h+=`<h2>Bulletin board</h2><div class="empty">${doneB} one-off${doneB===1?'':'s'} finished so far.</div>`;
+  if(doneB)h+=`<h2>Chopping Block</h2><div class="empty">${doneB} one-off${doneB===1?'':'s'} finished so far.</div>`;
   return h;
 }
 
@@ -477,7 +477,7 @@ function render(){
       h+=`<h2><span style="color:${heatColor(groupHeat(ts))}">${KIND[f].l}</span><span class="n">${top.length} of ${ts.length} need you</span></h2>`+rows(top,quip('calmGroup',f,KIND[f].l.toLowerCase()));
     }
     const b=list('oneoff');
-    if(b.length)h+=`<h2>Bulletin board<span class="n">${b.length}</span></h2>`+rows(b.sort((a,c)=>a.last-c.last).slice(0,3),'');
+    if(b.length)h+=`<h2>Chopping Block<span class="n">${b.length}</span></h2>`+rows(b.sort((a,c)=>a.last-c.last).slice(0,3),'');
     if(Object.keys(tasks).length){const S=stats();h+=`<button class="teaser" data-act="stats"><b>📊</b><span><strong>Your stats</strong>${S.week} done this week${S.top&&S.top.streak>=2?` · 🔥 ${S.top.streak} in a row on ${esc(S.top.name)}`:''}</span>›</button>`}
     if(!all.length)h+=`<div class="card"><h3>How it works</h3><p>Every task is a health bar. It starts full and green, drains as time passes, then turns yellow, orange and red the longer you leave it overdue. The clock on the right counts up since you last did it.</p><button class="btn" data-act="add">Add a task</button></div>`;
   }else if(KIND[tab]&&tab!=='oneoff'){
@@ -492,7 +492,7 @@ function render(){
   }else if(tab==='oneoff'){
     const ts=list('oneoff').sort((a,b)=>a.last-b.last);
     const hist=Object.values(tasks).filter(t=>t.freq==='oneoff'&&t.done).sort((a,b)=>b.done-a.done);
-    h=`<h1 class="flame ice">Bulletin board</h1><p class="sub">One-off things to keep track of. The clock shows time since you added them.</p>`;
+    h=`<h1 class="flame ice">Chopping Block</h1><p class="sub">One-off things to keep track of. The clock shows time since you added them.</p>`;
     h+=rows(ts,'Nothing pinned up. Turn the knob and pick One-off.');
     const yr=new Date().getFullYear(),fin=ms=>{const d=new Date(ms);return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',...(d.getFullYear()!==yr?{year:'numeric'}:{})})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
     h+=`<h2>History<span class="n">${hist.length}</span></h2>`;
@@ -526,7 +526,7 @@ addEventListener('resize',marquee);if(document.fonts)document.fonts.ready.then(m
 function nav(){
   const ic={home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
   const cnt=f=>list(f).filter(t=>st(t).over).length;
-  const items=[['home',ic.home,'Home'],...['daily','weekly','monthly'].map(f=>[f,`<b style="color:${heatColor(groupHeat(list(f)))}">${KIND[f].b}</b>`,KIND[f].l,cnt(f)]),['oneoff','<b>B</b>','Board'],['prefs',ic.gear,'Settings']];
+  const items=[['home',ic.home,'Home'],...['daily','weekly','monthly'].map(f=>[f,`<b style="color:${heatColor(groupHeat(list(f)))}">${KIND[f].b}</b>`,KIND[f].l,cnt(f)]),['oneoff','<b>B</b>','Block'],['prefs',ic.gear,'Settings']];
   $('bar').innerHTML=items.map(([k,i,l,n])=>`<button data-tab="${k}" ${tab===k?'aria-current="page"':''}>${i}<span>${l}</span>${n?`<i>${n}</i>`:''}</button>`).join('');
 }
 function tick(){
@@ -671,7 +671,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function complete(id,el){
   const t=tasks[id];if(!t)return;const prev={...t};
   burst(el);playDone();markActive();
-  if(t.freq==='oneoff'){save({...t,done:Date.now()});flash(`${t.name} is off the board. One less pot on the stove.`,()=>save(prev));return}
+  if(t.freq==='oneoff'){save({...t,done:Date.now()});flash(`${t.name} is off the block. One less thing to chop.`,()=>save(prev));return}
   const s0=st(t),n=Date.now(),streak=s0.over?0:(t.streak||0)+1;
   save({...t,last:n,paused:null,snooze:null,count:(t.count||0)+1,streak,best:Math.max(t.best||0,streak),hist:[n,...(t.hist||[])].slice(0,60)});
   flash(`${t.name} done. ${streak>=2?`${streak} in a row on time! `:''}${rnd(s0.over&&s0.lvl>=2?Q.saved:Q.done)}`,()=>save(prev));

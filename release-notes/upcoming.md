@@ -3,9 +3,10 @@
 **A test build of Simmer v3.** It's still being cooked, so expect rough edges. Your stable v2 app stays on the Releases page.
 
 ### New in v3
-- **Clean up the Bulletin board history.** Each finished one-off now has a small **×** to delete it, and there's a **Clear history** button at the bottom (it asks first). Changed your mind? Tap **Undo**.
+- **The Bulletin board is now the Chopping Block.** Same one-off tasks, new name. Its tab at the bottom now says **Block**.
+- **Clean up the Chopping Block history.** Each finished one-off now has a small **×** to delete it, and there's a **Clear history** button at the bottom (it asks first). Changed your mind? Tap **Undo**.
 - **History shows when, not how long.** Finished one-offs now show the day and time you finished them, like "Mon, Dec 14, 8:36 AM", instead of how long they took.
-- **The Bulletin board title shimmers blue.** It flows like the burning Simmer title, in the same blue as the board's bars.
+- **The Chopping Block title shimmers blue.** It flows like the burning Simmer title, in the same blue as its bars.
 - **New Stats page (first try).** Tap **Your stats** at the bottom of Home. It shows:
   - how much you got done this week and in the last 30 days
   - how often you finish repeat tasks on time
