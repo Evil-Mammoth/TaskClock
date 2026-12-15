@@ -75,7 +75,8 @@ select.inp,.file{width:100%;min-height:46px;border-radius:12px;border:2px solid 
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .hist{display:grid;gap:6px}
 .hist div{display:flex;justify-content:space-between;gap:10px;background:var(--card);border-radius:12px;padding:10px 14px;font-size:15px}
-.hist span:last-child{color:var(--mute);flex:none}
+.hist div{align-items:center}.hist span:first-child{flex:1;min-width:0}.hist span:nth-child(2){color:var(--mute);flex:none;font-size:14px}
+.hist .hx{flex:none;width:32px;height:32px;margin:-6px -8px -6px 0;border:0;border-radius:50%;background:none;color:var(--mute);font-size:22px;line-height:1;cursor:pointer}
 nav.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));z-index:4}
 nav.bar button{min-height:56px;border:0;background:transparent;display:grid;place-items:center;gap:0;font-size:12px;color:var(--mute);padding:4px 0;position:relative}
 nav.bar button b{font-size:20px;line-height:1.1;font-weight:700}
@@ -195,7 +196,7 @@ const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const LS='taskclock.v2',TABK='taskclock.tab';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let tasks={},cfg={pausedAt:null},tab='home',editing=null,draft=null,undo=null,tT=null,holding=null,sig='',confirmReset=false,backup=null;
+let tasks={},cfg={pausedAt:null},tab='home',editing=null,draft=null,undo=null,tT=null,holding=null,sig='',confirmReset=false,confirmClear=false,backup=null;
 
 /* ---------- on-phone storage ----------
    Saved twice on the phone: in Android's app storage (Capacitor Preferences),
@@ -368,8 +369,9 @@ function render(){
     const hist=Object.values(tasks).filter(t=>t.freq==='oneoff'&&t.done).sort((a,b)=>b.done-a.done);
     h=`<h1>Bulletin board</h1><p class="sub">One-off things to keep track of. The clock shows time since you added them.</p>`;
     h+=rows(ts,'Nothing pinned up. Tap + Add and pick One-off.');
+    const yr=new Date().getFullYear(),fin=ms=>{const d=new Date(ms);return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',...(d.getFullYear()!==yr?{year:'numeric'}:{})})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
     h+=`<h2>History<span class="n">${hist.length}</span></h2>`;
-    h+=hist.length?`<div class="hist">${hist.slice(0,50).map(t=>`<div><span>${esc(t.name)}</span><span>done ${new Date(t.done).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · took ${rel(t.done-t.last)}</span></div>`).join('')}</div>`:`<div class="empty">Finished one-offs land here.</div>`;
+    h+=hist.length?`<div class="hist">${hist.slice(0,100).map(t=>`<div><span>${esc(t.name)}</span><span>${fin(t.done)}</span><button type="button" class="hx" data-act="histDel" data-id="${t.id}" aria-label="Delete ${esc(t.name)} from history">×</button></div>`).join('')}</div>`+(confirmClear?`<div class="btns" style="margin-top:10px"><button class="btn warn" data-act="histClear">Yes, clear all ${hist.length}</button><button class="btn ghost" data-act="histNo">Cancel</button></div>`:`<button class="btn ghost" style="margin-top:10px" data-act="histAsk">Clear history</button>`):`<div class="empty">Finished one-offs land here.</div>`;
   }else{
     h=`<h1>Settings</h1><p class="sub">Everything is saved on this phone. No account, no internet needed.</p>`;
     h+=`<div class="card"><h3>Pause everything</h3><p>Sick or on vacation? Turn off all the burners and freeze every clock. When you resume, they pick up where they stopped.</p>${cfg.pausedAt?`<p>Paused since ${new Date(cfg.pausedAt).toLocaleString()}.</p><button class="btn" data-act="resumeAll">Resume all clocks</button>`:`<button class="btn" data-act="pauseAll">Pause all clocks</button>`}</div>`;
@@ -625,7 +627,7 @@ document.addEventListener('touchend',e=>{
   const i=TABS.indexOf(tab),j=i+(dx<0?1:-1);if(i<0||j<0||j>=TABS.length)return;
   goTab(TABS[j]);
 },{passive:true});
-function showTab(t){tab=t;confirmReset=false;backup=null;try{localStorage.setItem(TABK,tab)}catch(_){}render();scrollTo(0,0)}
+function showTab(t){tab=t;confirmReset=false;confirmClear=false;backup=null;try{localStorage.setItem(TABK,tab)}catch(_){}render();scrollTo(0,0)}
 /* revolving door: the old page turns away on its centre line, the next one turns in from the other side */
 let door=0;
 function goTab(t){
@@ -661,6 +663,10 @@ $('main').addEventListener('click',async e=>{
   if(act==='pickSnd')$('sndFile').click();
   if(act==='pauseAll'){cfg={...cfg,pausedAt:Date.now()};saveCfg();flash('Burners off. All clocks paused.')}
   if(act==='resumeAll'){const dur=Date.now()-cfg.pausedAt;for(const t of Object.values(tasks))if(!t.paused&&!t.done&&t.freq!=='oneoff')tasks[t.id]={...t,last:t.last+dur};cfg={...cfg,pausedAt:null};saveCfg();flash('Burners back on. Clocks running again.')}
+  if(act==='histDel'){const t=tasks[a.dataset.id];if(t){const prev={...t};remove(t.id);flash(`Removed ${t.name} from history`,()=>save(prev))}}
+  if(act==='histAsk'){confirmClear=true;render()}
+  if(act==='histNo'){confirmClear=false;render()}
+  if(act==='histClear'){const gone=Object.values(tasks).filter(t=>t.freq==='oneoff'&&t.done);for(const t of gone)delete tasks[t.id];confirmClear=false;cache();render();flash(`History cleared (${gone.length})`,()=>{for(const t of gone)tasks[t.id]=t;cache();render()})}
   if(act==='askReset'){confirmReset=true;render()}
   if(act==='noReset'){confirmReset=false;render()}
   if(act==='resetAll'){const n=Date.now();for(const t of Object.values(tasks))if(!t.done&&t.freq!=='oneoff')tasks[t.id]={...t,last:n,paused:null};confirmReset=false;cache();render();flash('Fresh pots all round. Every clock starts over.')}

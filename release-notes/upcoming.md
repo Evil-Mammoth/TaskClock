@@ -3,7 +3,8 @@
 **A test build of Simmer v3.** It's still being cooked, so expect rough edges. Your stable v2 app stays on the Releases page.
 
 ### New in v3
-- (coming soon)
+- **Clean up the Bulletin board history.** Each finished one-off now has a small **×** to delete it, and there's a **Clear history** button at the bottom (it asks first). Changed your mind? Tap **Undo**.
+- **History shows when, not how long.** Finished one-offs now show the day and time you finished them, like "Mon, Dec 14, 8:36 AM", instead of how long they took.
 
 ---
 **To install:** download **Simmer.apk** below on your Android phone, open it, and tap Install. Installing over an older version keeps your tasks. If the installer gets stuck on "Installing…", restart your phone and try again.
