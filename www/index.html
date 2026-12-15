@@ -20,6 +20,8 @@ h1{font-size:34px;line-height:1.05;margin:8px 0 4px;font-weight:700;letter-spaci
 /* the Simmer title burns: a fire gradient that flows left to right through the letters */
 h1.flame{background:linear-gradient(90deg,#b91c1c,#ef4444,#f97316,#fbbf24,#f97316,#ef4444,#b91c1c);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:flame 3s linear infinite;width:max-content}
 @keyframes flame{from{background-position:200% 0}to{background-position:0 0}}
+/* the Bulletin board title flows the same way, in the board's blue */
+h1.flame.ice{background-image:linear-gradient(90deg,hsl(215 45% 30%),hsl(215 45% 40%),hsl(215 45% 48%),hsl(205 80% 70%),hsl(215 45% 48%),hsl(215 45% 40%),hsl(215 45% 30%))}
 @media (prefers-reduced-motion:reduce){h1.flame{animation:none}}
 .tag{margin:2px 0 6px;font-weight:600;font-size:17px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.tag span{color:var(--mute);font-weight:400;font-size:14px}
 .sub{color:var(--mute);margin:0 0 14px;font-size:15px}
@@ -367,7 +369,7 @@ function render(){
   }else if(tab==='oneoff'){
     const ts=list('oneoff').sort((a,b)=>a.last-b.last);
     const hist=Object.values(tasks).filter(t=>t.freq==='oneoff'&&t.done).sort((a,b)=>b.done-a.done);
-    h=`<h1>Bulletin board</h1><p class="sub">One-off things to keep track of. The clock shows time since you added them.</p>`;
+    h=`<h1 class="flame ice">Bulletin board</h1><p class="sub">One-off things to keep track of. The clock shows time since you added them.</p>`;
     h+=rows(ts,'Nothing pinned up. Tap + Add and pick One-off.');
     const yr=new Date().getFullYear(),fin=ms=>{const d=new Date(ms);return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',...(d.getFullYear()!==yr?{year:'numeric'}:{})})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
     h+=`<h2>History<span class="n">${hist.length}</span></h2>`;
