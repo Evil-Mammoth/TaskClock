@@ -151,14 +151,14 @@ main>h1,main>.tag,main>.sub{padding-right:92px}
 #pot[hidden]{display:none}
 #pot svg{width:100%;height:100%;overflow:visible;display:block}
 #pot .ink{stroke:#1f2630;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#pot .hat,#pot .scarf,#pot .dust,#pot .spark,#pot .face>g,#pot .bub,#pot .foam,#pot .steam,#pot .sweat,#pot .zz{display:none}
+#pot .wrench,#pot .hat,#pot .scarf,#pot .dust,#pot .spark,#pot .face>g,#pot .bub,#pot .foam,#pot .steam,#pot .sweat,#pot .zz{display:none}
 #pot .m0 .f0,#pot .m1 .f1,#pot .m2 .f2,#pot .m3 .f3,#pot .m4 .f4,#pot .sl .fz{display:inline}
 #pot .m2 .b1,#pot .m2 .b2,#pot .m3 .b1,#pot .m3 .b2,#pot .m3 .b3,#pot .m3 .b4,#pot .m4 .bub{display:inline}
 #pot .m3 .steam,#pot .m4 .steam,#pot .m3 .sweat,#pot .m4 .sweat,#pot .m4 .foam,#pot .sl .zz{display:inline}
 #pot .flush{opacity:0;transition:opacity .8s}
 #pot .m2 .flush{opacity:.1}#pot .m3 .flush{opacity:.24}#pot .m4 .flush{opacity:.4}
 /* pot buddy grows with steady use: hat, scarf, copper, gold; shines when you're on a roll, gets dusty when he's left alone */
-#pot.lv1 .hat,#pot.lv2 .hat,#pot.lv3 .hat,#pot.lv4 .hat,#pot.lv2 .scarf,#pot.lv3 .scarf,#pot.lv4 .scarf,#pot.dusty .dust,#pot.shiny .spark{display:inline}
+#pot.tool .wrench,#pot.lv1 .hat,#pot.lv2 .hat,#pot.lv3 .hat,#pot.lv4 .hat,#pot.lv2 .scarf,#pot.lv3 .scarf,#pot.lv4 .scarf,#pot.dusty .dust,#pot.shiny .spark{display:inline}
 #pot.lv3 #potG stop:nth-child(1){stop-color:#f2b38a}#pot.lv3 #potG stop:nth-child(2){stop-color:#c8743f}#pot.lv3 #potG stop:nth-child(3){stop-color:#8a4a24}
 #pot.lv4 #potG stop:nth-child(1){stop-color:#fde68a}#pot.lv4 #potG stop:nth-child(2){stop-color:#e0a82e}#pot.lv4 #potG stop:nth-child(3){stop-color:#a16207}
 #pot.dusty svg{filter:saturate(.35) brightness(.95)}
@@ -226,7 +226,7 @@ main>h1,main>.tag,main>.sub{padding-right:92px}
 <g class="lid"><path class="ink" d="M14 41Q50 16 86 41Z" fill="url(#potG)"/><rect class="ink" x="44" y="17" width="12" height="7" rx="3.5" fill="#3a4552"/><g class="hat"><path class="ink" d="M40 19V9h20v10Z" fill="#fff" stroke-width="2"/><path class="ink" d="M40 11a7 7 0 0 1 2-12a8.5 8.5 0 0 1 16 0a7 7 0 0 1 2 12Z" fill="#fff" stroke-width="2"/><path d="M47 3v6M53 3v6" stroke="#cfd6de" stroke-width="1.5" stroke-linecap="round"/></g></g>
 <g class="scarf"><path d="M14 48H86V54H14Z" fill="#e5484d" clip-path="url(#potC)"/><path class="ink" d="M14 48H86M14 54H86" stroke-width="1.6" clip-path="url(#potC)"/><path class="ink" d="M72 52L86 52L80 66Z" fill="#e5484d" stroke-width="1.8"/><circle cx="79" cy="56" r="1.3" fill="#fff"/><circle cx="24" cy="51" r="1.1" fill="#fff"/><circle cx="40" cy="51" r="1.1" fill="#fff"/><circle cx="56" cy="51" r="1.1" fill="#fff"/></g>
 <g class="dust"><path d="M14 44L30 44M14 44L14 58M14 44L27 55M18 44Q19 48 14 49M23 44Q24 52 14 54" stroke="#6b7480" stroke-width="1.1" fill="none" opacity=".9"/><g fill="#8b949e" opacity=".55"><circle cx="58" cy="84" r="1.4"/><circle cx="66" cy="80" r="1"/><circle cx="34" cy="85" r="1.2"/><circle cx="46" cy="29" r="1"/><circle cx="62" cy="31" r="1.3"/></g></g>
-<g class="arm armL"><path class="ink" d="M15 60Q5 62 4 72" fill="none" stroke-width="6"/><path d="M15 60Q5 62 4 72" fill="none" stroke="#a9b4c0" stroke-width="2.6" stroke-linecap="round"/><circle class="ink" cx="4" cy="74" r="4.4" fill="#e9eef3" stroke-width="2"/></g><g class="arm armR"><path class="ink" d="M85 60Q95 62 96 72" fill="none" stroke-width="6"/><path d="M85 60Q95 62 96 72" fill="none" stroke="#a9b4c0" stroke-width="2.6" stroke-linecap="round"/><circle class="ink" cx="96" cy="74" r="4.4" fill="#e9eef3" stroke-width="2"/></g>
+<g class="arm armL"><path class="ink" d="M15 60Q5 62 4 72" fill="none" stroke-width="6"/><path d="M15 60Q5 62 4 72" fill="none" stroke="#a9b4c0" stroke-width="2.6" stroke-linecap="round"/><g class="wrench"><path class="ink" d="M3 70L-1 92" stroke-width="6.5"/><path d="M3 70L-1 92" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round"/><g transform="rotate(10 -2 97)"><circle class="ink" cx="-2" cy="97" r="6.5" fill="#cbd5e1" stroke-width="2"/><path d="M-4.4 98.5h4.8v8h-4.8Z" style="fill:var(--bg)"/><path class="ink" d="M-4.4 104.4v-5.9h4.8v5.9" fill="none" stroke-width="1.6"/></g></g><circle class="ink" cx="4" cy="74" r="4.4" fill="#e9eef3" stroke-width="2"/></g><g class="arm armR"><path class="ink" d="M85 60Q95 62 96 72" fill="none" stroke-width="6"/><path d="M85 60Q95 62 96 72" fill="none" stroke="#a9b4c0" stroke-width="2.6" stroke-linecap="round"/><circle class="ink" cx="96" cy="74" r="4.4" fill="#e9eef3" stroke-width="2"/></g>
 <ellipse class="cheek" cx="29" cy="70" rx="5" ry="3" fill="#ff7a8a"/><ellipse class="cheek" cx="71" cy="70" rx="5" ry="3" fill="#ff7a8a"/>
 <g class="face" fill="none">
 <g class="f0"><path class="ink" d="M33 64Q38 57 43 64M57 64Q62 57 67 64" stroke-width="3"/><path class="ink" d="M41 71Q50 82 59 71Z" fill="#4a1f24"/></g>
@@ -340,6 +340,21 @@ function playDone(test){
     if(k==='ding'){tone(1320,1310,0,.9,'sine',.25);tone(2640,2620,0,.5,'sine',.06)}
     if(k==='bubble')[0,.08,.15,.24,.3].forEach((d,i)=>tone(300+i*90,900+i*150,d,.07,'sine',.22));
     if(k==='lid'){tone(2100,2050,0,.5,'triangle',.18);tone(3150,3100,0,.35,'sine',.07);tone(2100,2050,.14,.4,'triangle',.1)}
+  }catch(_){}
+}
+/* stove igniter: click click click, then the gas catches with a soft whoosh */
+function noise(t0,dur,vol,type,f0,f1){
+  const n=Math.ceil(ac.sampleRate*dur),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,type==='highpass'?6:1.5);
+  const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+t0;
+  src.buffer=buf;f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(vol,t);src.connect(f).connect(g).connect(ac.destination);src.start(t);
+}
+function playIgnite(){
+  if(cfg.sound==='none')return;
+  try{unlockAudio();if(!ac)return;
+    [0,.12,.24].forEach(d=>{noise(d,.035,.9,'highpass',2600,3200);tone(5200,4800,d,.02,'square',.04)});
+    noise(.3,.45,.35,'bandpass',300,1400);
   }catch(_){}
 }
 function setSound(k){cfg={...cfg,sound:k};saveCfg();unlockAudio();playDone(true)}
@@ -586,7 +601,7 @@ let potLast=null,potT=null;
 function pot(){
   const el=$('pot');if(!el)return;
   el.hidden=cfg.pot===false;if(el.hidden)return;
-  const P=potLevel(),cls=`lv${P.lv}${P.dusty?' dusty':''}${P.shiny?' shiny':''}`;
+  const P=potLevel(),cls=`lv${P.lv}${P.dusty?' dusty':''}${P.shiny?' shiny':''}${tab==='prefs'?' tool':''}`;
   if(el.dataset.lv!==cls){el.setAttribute('class',cls);el.dataset.lv=cls}
   if(cfg.potLv==null){cfg={...cfg,potLv:P.lv};cache()}
   else if(P.lv>cfg.potLv){cfg={...cfg,potLv:P.lv};cache();setTimeout(()=>{const s=$('potSay');s.textContent=`I'm a ${POT_LV[P.lv].n} now! I earned ${POT_LV[P.lv].g}.`;s.classList.add('on');clearTimeout(potT);potT=setTimeout(()=>s.classList.remove('on'),5000)},700);flash(`${potName()} levelled up: ${POT_LV[P.lv].n}!`)}
@@ -812,8 +827,8 @@ function goTab(t){
 let knobT=null;
 $('fab').addEventListener('click',()=>{
   const f=$('fab');if(f.classList.contains('on'))return;
-  if(reduceMotion){openForm();return}
-  f.classList.add('on');buzz('page');
+  if(reduceMotion){playIgnite();openForm();return}
+  f.classList.add('on');buzz('page');playIgnite();
   clearTimeout(knobT);knobT=setTimeout(()=>{openForm();knobT=setTimeout(()=>f.classList.remove('on'),900)},520);
 });
 $('bar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)goTab(b.dataset.tab)});
