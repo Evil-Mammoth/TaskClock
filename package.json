@@ -1,6 +1,6 @@
 {
   "name": "taskclock",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Simmer: tasks as health bars with a clock counting up since you last did them.",
   "scripts": {
