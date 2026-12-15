@@ -23,8 +23,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BUILD_NUMBER: ${{ github.run_number }}
-      # the pot buddy experiment branch shows "-mascot" after its version number
-      VERSION_SUFFIX: ${{ github.ref == 'refs/heads/claude/project-thread-c6v6dp' && '-mascot' || '' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -62,7 +60,7 @@ jobs:
           path: Simmer.apk
 
       - name: Publish on the Releases page
-        if: (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/claude/project-thread-c6v6dp') || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/project-thread-ypsp6v'))
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/project-thread-ypsp6v'))
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v2.0.${{ github.run_number }}
@@ -73,15 +71,3 @@ jobs:
           files: Simmer.apk
           body_path: release-notes/upcoming.md
 
-      # Experimental pot buddy builds: their own pre-release, tagged mascot-2.0.N so the
-      # in-app update check on v2 builds never offers them.
-      - name: Publish the pot buddy experiment
-        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/claude/project-thread-c6v6dp'
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: mascot-2.0.${{ github.run_number }}
-          name: Simmer 2.0.${{ github.run_number }} (pot buddy experiment)
-          prerelease: true
-          make_latest: false
-          files: Simmer.apk
-          body_path: release-notes/mascot.md
