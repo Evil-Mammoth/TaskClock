@@ -22,6 +22,7 @@
 - **Pot buddy fixes things in Settings.** On the Settings page he holds a little wrench.
 - **Reset stats.** In Settings, **Reset stats** sets streaks, best streaks, times done, on-time rates and the Stats calendar back to zero. It asks first and has Undo. Your tasks, their clocks and your pot buddy's level stay as they are.
 - **Tidier Settings.** Settings now has tabs along the top: **Look** (theme and pot buddy), **Sounds** (done sound, stove knob sound, vibration), **Clocks** (pause and reset), **Data** (backups and reset stats) and **Info** (version, updates and help). The stove knob is hidden on the Settings page.
+- **Starter tasks.** Not sure what to add? Tap **Pick from ideas** on an empty Home screen, or go to Settings and open the **Clocks** tab. You'll see a list of common daily, weekly and monthly chores, with the usual ones already ticked. Untick what doesn't fit, tap **Add**, and they all go on at once with fresh clocks. Anything you already have is greyed out.
 
 ---
 **To install:** download **Simmer.apk** below on your Android phone, open it, and tap Install. Installing over an older version keeps your tasks. If the installer gets stuck on "Installing…", restart your phone and try again.
