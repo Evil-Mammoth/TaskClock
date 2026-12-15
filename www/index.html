@@ -222,11 +222,6 @@ document.addEventListener('change',e=>{
 });
 if(Prefs&&!soundData)Prefs.get({key:SK}).then(r=>{if(r&&r.value){soundData=r.value;try{localStorage.setItem(SK,r.value)}catch(_){}}}).catch(()=>{});
 
-/* ---------- boil-over alerts were removed in 2.0.17 ----------
-   Clear anything 2.0.15/2.0.16 scheduled so no stray notifications fire. */
-const LN=native&&Cap.Plugins&&Cap.Plugins.LocalNotifications;
-if(LN)LN.getPending().then(p=>p&&p.notifications&&p.notifications.length&&LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))})).catch(()=>{});
-
 /* ---------- kitchen quips ---------- */
 const Q={
   calm:["Everything's at a gentle simmer.","Low and slow. Nice work.","Not a bubble out of place.","Calm kitchen. Enjoy it.","All pots behaving."],
