@@ -103,7 +103,17 @@ nav.bar svg{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none}
 nav.bar button[aria-current=page]{color:var(--ink)}
 nav.bar button[aria-current=page]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;border-radius:2px;background:var(--ink)}
 nav.bar i{position:absolute;top:6px;right:calc(50% - 30px);min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font:600 11px/18px Rubik,sans-serif;font-style:normal}
-.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom));min-height:56px;padding:0 22px;border-radius:28px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:17px;box-shadow:0 6px 18px rgb(0 0 0/.25);z-index:4}
+.fab{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(78px + env(safe-area-inset-bottom));width:74px;height:82px;padding:0;border:0;background:none;z-index:4;-webkit-tap-highlight-color:transparent;cursor:pointer}
+/* the add button is a stove knob: tap it, it turns, the burner lights, the new-task sheet opens */
+.fab svg{width:100%;height:100%;overflow:visible;display:block;filter:drop-shadow(0 5px 8px rgb(0 0 0/.3))}
+.fab .dial{transform-box:view-box;transform-origin:37px 37px;transition:transform .32s cubic-bezier(.3,1.4,.5,1)}
+.fab.on .dial{transform:rotate(-90deg)}
+.fab .fl{transform-box:fill-box;transform-origin:50% 100%;transform:scale(.55);transition:transform .25s,opacity .25s;opacity:.55}
+.fab .fl path{transition:fill .2s}
+.fab.on .fl{transform:scale(1.15);opacity:1;animation:flick .12s .25s ease-in-out 6 alternate}
+.fab.on .fl .o{fill:#f97316}.fab.on .fl .i{fill:#fde047}
+@keyframes flick{from{transform:scale(1.15,1.1)}to{transform:scale(1,1.25) skewX(4deg)}}
+.fab:active .dial{filter:brightness(1.1)}
 .scrim{position:fixed;inset:0;background:rgb(0 0 0/.5);display:none;align-items:flex-end;justify-content:center;z-index:8}
 .scrim.on{display:flex}
 form{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px}
@@ -185,7 +195,12 @@ main>h1,main>.tag,main>.sub{padding-right:92px}
 </head>
 <body>
 <main id="main"><h1 class="flame">Simmer</h1><p class="sub">Loading your tasks…</p></main>
-<button class="fab" id="fab">+ Add</button>
+<button class="fab" id="fab" aria-label="Add a task"><svg viewBox="0 0 74 82" aria-hidden="true"><defs><radialGradient id="knobG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#4b5563"/><stop offset=".6" stop-color="#1f2937"/><stop offset="1" stop-color="#0b0f14"/></radialGradient><linearGradient id="capG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5e7eb"/><stop offset="1" stop-color="#9ca3af"/></linearGradient></defs>
+<circle cx="37" cy="37" r="35" fill="#111827" stroke="#6b7280" stroke-width="2"/>
+<circle cx="7" cy="37" r="2.2" fill="#fb923c"/><circle cx="37" cy="7" r="1.6" fill="#6b7280"/>
+<g class="dial"><circle cx="37" cy="37" r="25" fill="url(#knobG)" stroke="#000" stroke-width="1"/><g stroke="#6b7280" stroke-width="1.4" stroke-linecap="round"><path d="M58.0 37.0L61.0 37.0"/><path d="M57.3 42.4L60.2 43.2"/><path d="M55.2 47.5L57.8 49.0"/><path d="M51.8 51.8L54.0 54.0"/><path d="M47.5 55.2L49.0 57.8"/><path d="M42.4 57.3L43.2 60.2"/><path d="M37.0 58.0L37.0 61.0"/><path d="M31.6 57.3L30.8 60.2"/><path d="M26.5 55.2L25.0 57.8"/><path d="M22.2 51.8L20.0 54.0"/><path d="M18.8 47.5L16.2 49.0"/><path d="M16.7 42.4L13.8 43.2"/><path d="M16.0 37.0L13.0 37.0"/><path d="M16.7 31.6L13.8 30.8"/><path d="M18.8 26.5L16.2 25.0"/><path d="M22.2 22.2L20.0 20.0"/><path d="M26.5 18.8L25.0 16.2"/><path d="M31.6 16.7L30.8 13.8"/><path d="M37.0 16.0L37.0 13.0"/><path d="M42.4 16.7L43.2 13.8"/><path d="M47.5 18.8L49.0 16.2"/><path d="M51.8 22.2L54.0 20.0"/><path d="M55.2 26.5L57.8 25.0"/><path d="M57.3 31.6L60.2 30.8"/></g><circle cx="37" cy="37" r="17" fill="url(#capG)" stroke="#4b5563" stroke-width="1.2"/><rect x="34.5" y="13" width="5" height="13" rx="2.5" fill="#f97316" stroke="#7c2d12" stroke-width=".8"/><path d="M37 31v12M31 37h12" stroke="#374151" stroke-width="3" stroke-linecap="round"/></g>
+<g class="fl"><path class="o" d="M37 66c-6 6-7 10-4 14 1 1 7 1 8 0 3-4 2-8-4-14Z" fill="#6b7280"/><path class="i" d="M37 72c-2 3-2 5-1 7h2c1-2 1-4-1-7Z" fill="#9ca3af"/></g>
+</svg></button>
 <div id="pot" role="img" aria-label="Pot buddy"><div id="potSay" role="status"></div><svg viewBox="0 0 100 112" aria-hidden="true"><defs><linearGradient id="potG" x1="0" x2="1"><stop offset="0" stop-color="#c3ccd6"/><stop offset=".55" stop-color="#97a3b1"/><stop offset="1" stop-color="#66727f"/></linearGradient><clipPath id="potC"><path d="M14 44H86V76Q86 92 70 92H30Q14 92 14 76Z"/></clipPath></defs>
 <g id="potM" class="m0"><g class="bob">
 <g class="steam" fill="none" stroke="#dfe6ee" stroke-width="2.5" stroke-linecap="round"><path d="M38 18q-4-5 0-9t0-9"/><path d="M62 18q4-5 0-9t0-9"/></g>
@@ -420,7 +435,7 @@ function render(){
   if(tab==='home'){
     const worst=Math.max(-1,...all.filter(t=>t.freq!=='oneoff').map(t=>st(t).over?st(t).lvl:-1));
     const mood=worst>=3?'boil':worst>=1?'hot':'warm';
-    const sub=all.length?(over?`<b>${over} overdue</b>. ${pick(Q[mood],day()+mood)} Hold a bar to turn down the heat.`:pick(Q.calm)):'Nothing on the stove yet. Tap + Add to put something on.';
+    const sub=all.length?(over?`<b>${over} overdue</b>. ${pick(Q[mood],day()+mood)} Hold a bar to turn down the heat.`:pick(Q.calm)):'Nothing on the stove yet. Turn the knob to put something on.';
     h=`<h1 class="flame">Simmer</h1><p class="tag">What's cooking today<span>${new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</span></p><p class="sub">${sub}</p>${banner}`;
     for(const f of ['daily','weekly','monthly']){
       const ts=list(f);if(!ts.length)continue;
@@ -437,14 +452,14 @@ function render(){
     if(pr.length)h+=`<h2><span class="star">🔥</span>Priority<span class="n">${pr.length}</span></h2>`+rows(pr,'');
     h+=`<h2>Overdue<span class="n">${g('over').length}</span></h2>`+rows(g('over'),quip('noOver',tab));
     h+=`<h2>To do<span class="n">${g('todo').length}</span></h2>`+rows(g('todo'),quip('noTodo',tab));
-    h+=`<h2>Upcoming<span class="n">${g('up').length}</span></h2>`+rows(g('up'),ts.length?quip('noUp',tab):`No ${KIND[tab].l.toLowerCase()} pots on the stove yet. Tap + Add.`);
+    h+=`<h2>Upcoming<span class="n">${g('up').length}</span></h2>`+rows(g('up'),ts.length?quip('noUp',tab):`No ${KIND[tab].l.toLowerCase()} pots on the stove yet. Turn the knob to add one.`);
   }else if(tab==='stats'){
     h=statsPage();
   }else if(tab==='oneoff'){
     const ts=list('oneoff').sort((a,b)=>a.last-b.last);
     const hist=Object.values(tasks).filter(t=>t.freq==='oneoff'&&t.done).sort((a,b)=>b.done-a.done);
     h=`<h1 class="flame ice">Bulletin board</h1><p class="sub">One-off things to keep track of. The clock shows time since you added them.</p>`;
-    h+=rows(ts,'Nothing pinned up. Tap + Add and pick One-off.');
+    h+=rows(ts,'Nothing pinned up. Turn the knob and pick One-off.');
     const yr=new Date().getFullYear(),fin=ms=>{const d=new Date(ms);return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',...(d.getFullYear()!==yr?{year:'numeric'}:{})})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
     h+=`<h2>History<span class="n">${hist.length}</span></h2>`;
     h+=hist.length?`<div class="hist">${hist.slice(0,100).map(t=>`<div><span>${esc(t.name)}</span><span>${fin(t.done)}</span><button type="button" class="hx" data-act="histDel" data-id="${t.id}" aria-label="Delete ${esc(t.name)} from history">×</button></div>`).join('')}</div>`+(confirmClear?`<div class="btns" style="margin-top:10px"><button class="btn warn" data-act="histClear">Yes, clear all ${hist.length}</button><button class="btn ghost" data-act="histNo">Cancel</button></div>`:`<button class="btn ghost" style="margin-top:10px" data-act="histAsk">Clear history</button>`):`<div class="empty">Finished one-offs land here.</div>`;
@@ -570,7 +585,7 @@ const GREET={
   m3:["{hi}… it's getting steamy in here. Help?","Oh good, you're here! Things are boiling.","{hi}! I'm sweating. Pick one and hold it down?","You're back! Quick, grab a pot holder."],
   m4:["THANK GOODNESS you're here! Everything is boiling over!","{hi}!! The smoke alarm is warming up!","Help! I'm spilling everywhere! Any one task will do!","SOS! Pots on fire! Start with the red ones!"],
   sl:["Zzz… oh, {hi}. Burners are still off. Enjoy the break.","{hi}! Still on vacation mode. No rush."],
-  empty:["{hi}! I'm {name}. Add a task and I'll keep an eye on it.","{hi}! Empty stove. Tap + Add and let's cook."],
+  empty:["{hi}! I'm {name}. Add a task and I'll keep an eye on it.","{hi}! Empty stove. Turn the knob and let's cook."],
   dusty:["{hi}! I missed you! I've been gathering dust.","Oh, you're back! *cough* Let's dust me off with one quick task.","{hi}, stranger! Shall we cook something?"]
 };
 function greet(){
@@ -773,7 +788,14 @@ function goTab(t){
    .finished.then(()=>{if(my!==door)return;showTab(t);m.getAnimations().forEach(a=>a.cancel());
      m.animate([{transform:P+`rotateY(${70*dir}deg)`,opacity:.15},{transform:P+'rotateY(0deg)',opacity:1}],{duration:240,easing:'cubic-bezier(.15,.6,.3,1)'})}).catch(()=>{});
 }
-$('fab').addEventListener('click',()=>openForm());
+/* knob: turn, light the burner, then open the new-task sheet */
+let knobT=null;
+$('fab').addEventListener('click',()=>{
+  const f=$('fab');if(f.classList.contains('on'))return;
+  if(reduceMotion){openForm();return}
+  f.classList.add('on');buzz('page');
+  clearTimeout(knobT);knobT=setTimeout(()=>{openForm();knobT=setTimeout(()=>f.classList.remove('on'),900)},520);
+});
 $('bar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)goTab(b.dataset.tab)});
 $('main').addEventListener('click',async e=>{
   const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
