@@ -69,6 +69,23 @@ select.inp,.file{width:100%;min-height:46px;border-radius:12px;border:2px solid 
 .legend span{flex:1}
 .lgl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
 .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+/* stats page */
+.back{background:none;border:0;color:var(--mute);font:inherit;font-size:15px;padding:4px 0;margin:0 0 2px;cursor:pointer}
+h1.flame.mint{background-image:linear-gradient(90deg,#15803d,#22c55e,#86efac,#22c55e,#15803d,#22c55e,#15803d)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border-radius:16px;padding:14px}.tile b{display:block;font-size:30px;line-height:1.1;font-weight:700}.tile span{color:var(--mute);font-size:13px}
+.tile small{display:block;font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.heat{background:var(--card);border-radius:16px;padding:14px;overflow-x:auto}
+.heat .g{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;width:max-content}
+.heat i{width:16px;height:16px;border-radius:4px;background:var(--line)}.heat i.x{visibility:hidden}.heat i.t{outline:2px solid var(--ink);outline-offset:1px}
+.heat i.v1{background:#bbf7d0}.heat i.v2{background:#4ade80}.heat i.v3{background:#16a34a}.heat i.v4{background:#166534}
+.heat .k{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px;margin-top:10px;gap:6px}.heat .k span{display:flex;gap:3px;align-items:center}.heat .k i{width:12px;height:12px;border-radius:3px}
+.lb{display:grid;gap:6px}.lb>div{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 12px}
+.lb .bd{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:hsl(215 15% 45%)}
+.lb .nm2{flex:1;min-width:0}.lb .nm2 div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.lb .nm2 span{color:var(--mute);font-size:13px}
+.lb .sk{flex:none;font-weight:700;font-size:18px}.lb .sk.cold{color:var(--mute);font-weight:400;font-size:15px}
+.ontime{height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.ontime i{display:block;height:100%;background:var(--go)}
+.teaser{display:flex;align-items:center;gap:12px;width:100%;margin-top:22px;text-align:left;background:var(--card);border:0;border-radius:16px;padding:14px 16px;font:inherit;color:var(--ink);cursor:pointer}.teaser b{font-size:26px}.teaser span{flex:1;color:var(--mute);font-size:14px}.teaser span strong{display:block;color:var(--ink);font-size:16px}
 .card h3{margin:0 0 4px;font-size:18px}
 .card p{margin:0 0 12px;color:var(--mute);font-size:15px}
 .card textarea{width:100%;min-height:96px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:13px;margin-bottom:10px;resize:vertical}
@@ -329,6 +346,47 @@ const day=()=>new Date().toDateString();
 const pick=(a,seed=day())=>{let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))|0;return a[Math.abs(h)%a.length]};
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 
+/* ---------- stats ---------- */
+const dayKey=ms=>{const d=new Date(ms);return d.getFullYear()*10000+d.getMonth()*100+d.getDate()};
+/* on time = each completion came before the task was due, counting from the completion before it */
+function onTime(t,since){let ok=0,n=0;const h=t.hist||[];for(let i=0;i<h.length-1;i++){if(h[i]<since)break;n++;if(h[i]<=dueAt({...t,last:h[i+1]}))ok++}return {ok,n}}
+function stats(){
+  const all=Object.values(tasks),rec=all.filter(t=>t.freq!=='oneoff'),now=Date.now();
+  const times=[];for(const t of rec)for(const x of t.hist||[])times.push(x);for(const t of all)if(t.freq==='oneoff'&&t.done)times.push(t.done);
+  const d0=new Date();d0.setHours(0,0,0,0);const wk=new Date(d0);wk.setDate(d0.getDate()-((d0.getDay()+6)%7));
+  const week=times.filter(x=>x>=wk.getTime()).length,month=times.filter(x=>x>=now-30*DAY).length;
+  let ok=0,n=0;for(const t of rec){const o=onTime(t,now-30*DAY);ok+=o.ok;n+=o.n}
+  const top=rec.filter(t=>!t.done).sort((a,b)=>(b.streak||0)-(a.streak||0)||(b.best||0)-(a.best||0))[0]||null;
+  const best=rec.reduce((m,t)=>(t.best||0)>(m?m.best||0:0)?t:m,null);
+  return {all,rec,times,week,month,rate:n?Math.round(ok/n*100):null,top,best};
+}
+function statsPage(){
+  const S=stats(),W=15;
+  let h=`<button class="back" data-act="home">‹ Home</button><h1 class="flame mint">Stats</h1><p class="sub">How your cooking's going. Everything here comes from what you've finished in Simmer.</p>`;
+  h+=`<div class="tiles">
+    <div class="tile"><span>This week</span><b>${S.week}</b><small>done since Monday</small></div>
+    <div class="tile"><span>Last 30 days</span><b>${S.month}</b><small>done</small></div>
+    <div class="tile"><span>On time</span><b>${S.rate==null?'–':S.rate+'%'}</b><small>${S.rate==null?'Finish a repeat task twice to see this':'of repeat tasks, last 30 days'}</small></div>
+    <div class="tile"><span>Hottest streak</span><b>${S.top&&S.top.streak?'🔥 '+S.top.streak:'–'}</b><small>${S.top&&S.top.streak?esc(S.top.name):'Finish things on time to start one'}</small></div>
+  </div>`;
+  /* calendar heat map: one square per day, darker green = more done */
+  const per={};for(const x of S.times){const k=dayKey(x);per[k]=(per[k]||0)+1}
+  const d0=new Date();d0.setHours(0,0,0,0);const start=new Date(d0);start.setDate(d0.getDate()-((d0.getDay()+6)%7)-7*(W-1));
+  let cells='';for(let i=0;i<W*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);
+    if(d>d0){cells+='<i class="x"></i>';continue}
+    const c=per[dayKey(d.getTime())]||0,v=c?Math.min(4,c<=1?1:c<=3?2:c<=5?3:4):0;
+    cells+=`<i class="${v?'v'+v:''}${+d===+d0?' t':''}" title="${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}: ${c} done"></i>`}
+  h+=`<h2>Last ${W} weeks</h2><div class="heat"><div class="g">${cells}</div><div class="k"><span>Mon to Sun, top to bottom</span><span>Less <i></i><i class="v1"></i><i class="v2"></i><i class="v3"></i><i class="v4"></i> More</span></div></div>`;
+  /* every repeat task: streak, best, total, on-time bar */
+  const lb=S.rec.slice().sort((a,b)=>(b.streak||0)-(a.streak||0)||(b.best||0)-(a.best||0)||(b.count||0)-(a.count||0));
+  h+=`<h2>Streaks<span class="n">${lb.length}</span></h2>`;
+  h+=lb.length?`<div class="lb">${lb.map(t=>{const o=onTime(t,0),pc=o.n?Math.round(o.ok/o.n*100):null,k=KIND[t.freq];
+    return `<div><span class="bd" style="background:${heatColor(groupHeat([t]))}">${t.freq==='daily'&&t.every>1?t.every+'D':k.b}</span><div class="nm2"><div>${esc(t.name)}</div><span>Best ${t.best||0} · Done ${t.count||0} time${t.count===1?'':'s'}${pc!=null?` · ${pc}% on time`:''}</span>${pc!=null?`<div class="ontime"><i style="width:${pc}%"></i></div>`:''}</div><span class="sk${t.streak?'':' cold'}">${t.streak?'🔥 '+t.streak:'0'}</span></div>`}).join('')}</div>`:`<div class="empty">Add a daily, weekly or monthly task and finish it to start a streak.</div>`;
+  const doneB=S.all.filter(t=>t.freq==='oneoff'&&t.done).length;
+  if(doneB)h+=`<h2>Bulletin board</h2><div class="empty">${doneB} one-off${doneB===1?'':'s'} finished so far.</div>`;
+  return h;
+}
+
 /* ---------- rendering ---------- */
 function row(t){
   const k=KIND[t.freq]||KIND.daily;
@@ -358,6 +416,7 @@ function render(){
     }
     const b=list('oneoff');
     if(b.length)h+=`<h2>Bulletin board<span class="n">${b.length}</span></h2>`+rows(b.sort((a,c)=>a.last-c.last).slice(0,3),'');
+    if(Object.keys(tasks).length){const S=stats();h+=`<button class="teaser" data-act="stats"><b>📊</b><span><strong>Your stats</strong>${S.week} done this week${S.top&&S.top.streak>=2?` · 🔥 ${S.top.streak} in a row on ${esc(S.top.name)}`:''}</span>›</button>`}
     if(!all.length)h+=`<div class="card"><h3>How it works</h3><p>Every task is a health bar. It starts full and green, drains as time passes, then turns yellow, orange and red the longer you leave it overdue. The clock on the right counts up since you last did it.</p><button class="btn" data-act="add">Add a task</button></div>`;
   }else if(KIND[tab]&&tab!=='oneoff'){
     const ts=list(tab).sort(byUrg),pr=ts.filter(hot),g=s=>ts.filter(t=>st(t).sec===s&&!hot(t));
@@ -366,6 +425,8 @@ function render(){
     h+=`<h2>Overdue<span class="n">${g('over').length}</span></h2>`+rows(g('over'),quip('noOver',tab));
     h+=`<h2>To do<span class="n">${g('todo').length}</span></h2>`+rows(g('todo'),quip('noTodo',tab));
     h+=`<h2>Upcoming<span class="n">${g('up').length}</span></h2>`+rows(g('up'),ts.length?quip('noUp',tab):`No ${KIND[tab].l.toLowerCase()} pots on the stove yet. Tap + Add.`);
+  }else if(tab==='stats'){
+    h=statsPage();
   }else if(tab==='oneoff'){
     const ts=list('oneoff').sort((a,b)=>a.last-b.last);
     const hist=Object.values(tasks).filter(t=>t.freq==='oneoff'&&t.done).sort((a,b)=>b.done-a.done);
@@ -666,6 +727,8 @@ $('main').addEventListener('click',async e=>{
   if(act==='pauseAll'){cfg={...cfg,pausedAt:Date.now()};saveCfg();flash('Burners off. All clocks paused.')}
   if(act==='resumeAll'){const dur=Date.now()-cfg.pausedAt;for(const t of Object.values(tasks))if(!t.paused&&!t.done&&t.freq!=='oneoff')tasks[t.id]={...t,last:t.last+dur};cfg={...cfg,pausedAt:null};saveCfg();flash('Burners back on. Clocks running again.')}
   if(act==='histDel'){const t=tasks[a.dataset.id];if(t){const prev={...t};remove(t.id);flash(`Removed ${t.name} from history`,()=>save(prev))}}
+  if(act==='stats')goTab('stats');
+  if(act==='home')goTab('home');
   if(act==='histAsk'){confirmClear=true;render()}
   if(act==='histNo'){confirmClear=false;render()}
   if(act==='histClear'){const gone=Object.values(tasks).filter(t=>t.freq==='oneoff'&&t.done);for(const t of gone)delete tasks[t.id];confirmClear=false;cache();render();flash(`History cleared (${gone.length})`,()=>{for(const t of gone)tasks[t.id]=t;cache();render()})}
