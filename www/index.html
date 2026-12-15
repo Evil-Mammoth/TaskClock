@@ -542,7 +542,7 @@ addEventListener('resize',marquee);if(document.fonts)document.fonts.ready.then(m
 function nav(){
   const ic={home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
   const cnt=f=>list(f).filter(t=>st(t).over).length;
-  const items=[['home',ic.home,'Home'],...['daily','weekly','monthly'].map(f=>[f,`<b style="color:${heatColor(groupHeat(list(f)))}">${KIND[f].b}</b>`,KIND[f].l,cnt(f)]),['oneoff','<b>B</b>','Block'],['prefs',ic.gear,'Settings']];
+  const items=[['home',ic.home,'Home'],...['daily','weekly','monthly'].map(f=>[f,`<b style="color:${heatColor(groupHeat(list(f)))}">${KIND[f].b}</b>`,KIND[f].l,cnt(f)]),['oneoff','<b style="color:hsl(215 50% 52%)">B</b>','<span style="color:hsl(215 50% 52%)">Block</span>'],['prefs',ic.gear,'Settings']];
   $('bar').innerHTML=items.map(([k,i,l,n])=>`<button data-tab="${k}" ${tab===k?'aria-current="page"':''}>${i}<span>${l}</span>${n?`<i>${n}</i>`:''}</button>`).join('');
 }
 function tick(){
