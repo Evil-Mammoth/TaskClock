@@ -12,6 +12,7 @@
   - your hottest streak right now
   - a calendar of the last 15 weeks, where greener days mean more got done
   - every repeat task with its streak, best streak, times done and an on-time bar
+- **Update button in Settings.** Go to Settings, scroll to **About** and tap **Check for updates**. If there's a newer v3 build, tap **Download and install**. Simmer downloads it and opens Android's installer, where you tap **Update**. The first time, Android asks you to let Simmer install apps. Tap **Open the setting**, turn on **Allow from this source**, then come back. If the download fails, there's a button to get it in your browser instead.
 
 ---
 **To install:** download **Simmer.apk** below on your Android phone, open it, and tap Install. Installing over an older version keeps your tasks. If the installer gets stuck on "Installing…", restart your phone and try again.

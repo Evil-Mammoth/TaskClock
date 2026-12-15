@@ -215,7 +215,7 @@ const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const LS='taskclock.v2',TABK='taskclock.tab';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let tasks={},cfg={pausedAt:null},tab='home',editing=null,draft=null,undo=null,tT=null,holding=null,sig='',confirmReset=false,confirmClear=false,backup=null;
+let tasks={},cfg={pausedAt:null},tab='home',editing=null,draft=null,undo=null,tT=null,holding=null,sig='',confirmReset=false,confirmClear=false,backup=null,upd={msg:''};
 
 /* ---------- on-phone storage ----------
    Saved twice on the phone: in Android's app storage (Capacitor Preferences),
@@ -445,7 +445,7 @@ function render(){
     h+=`<div class="card"><h3>Automatic backup</h3><p>${FS?`Simmer saves a backup file to your phone's <b>Documents/Simmer</b> folder every time your tasks change. It stays there even if you uninstall the app. ${cfg.lastAuto?`Last saved ${new Date(cfg.lastAuto).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:'Nothing saved yet.'}`:'Only in the Android app.'}</p><div class="btns">${FS?'<button class="btn ghost" data-act="autoNow">Save backup now</button>':''}<button class="btn ghost" data-act="pickRestore">Restore from a file</button></div><input type="file" id="restoreFile" accept=".json,application/json,text/plain" hidden><p style="margin-top:8px">To restore on a new or reset phone: install Simmer, tap Restore from a file, and open <b>simmer-backup.json</b> from Documents/Simmer.</p></div>`;
     h+=`<div class="card"><h3>Copy and paste backup</h3><p>Uninstalling the app deletes your tasks. Copy a backup first and keep it somewhere safe, like a note or an email to yourself. To restore, paste it here and tap Restore.</p>${backup===null?`<div class="btns"><button class="btn ghost" data-act="exportB">Copy backup</button><button class="btn ghost" data-act="importB">Restore a backup</button></div>`:`<textarea id="bk" spellcheck="false" placeholder="Paste your backup here">${esc(backup)}</textarea><div class="btns">${backup?'':'<button class="btn" data-act="restoreB">Restore</button>'}<button class="btn ghost" data-act="closeB">Done</button></div>`}</div>`;
     h+=`<div class="card"><h3>Close Simmer completely</h3><p>Fully shuts the app down, not just to the background, and takes it off your recent apps. Your tasks are saved first.</p><button class="btn ghost" data-act="quitApp">Close Simmer</button></div>`;
-    h+=`<div class="card"><h3>About</h3><p>Simmer version <b id="ver">${esc(appVer||'…')}</b></p></div>`;
+    h+=`<div class="card"><h3>About</h3><p>Simmer version <b id="ver">${esc(appVer||'…')}</b></p><button class="btn ghost" data-act="checkUpd">Check for updates</button><div id="upd" style="margin-top:8px">${updHtml()}</div></div>`;
     h+=`<div class="card"><h3>How the colours work</h3><div class="legend">${[0,.25,.5,.75].map(r=>`<span style="background:hsl(${135-80*r} 72% 42%)"></span>`).join('')}<span style="background:hsl(46 95% 46%)"></span><span style="background:hsl(26 95% 50%)"></span><span style="background:hsl(4 82% 50%)"></span><span style="background:hsl(354 85% 38%)"></span></div><div class="lgl"><span>Simmering</span><span>Bubbling</span><span>Boiling over</span></div><p style="margin-top:10px">Bars drain from green toward yellow until due. Once overdue they step to orange and red: a daily task every day, a weekly task every two days, a monthly task every week.</p></div>`;
   }
   $('main').innerHTML=h+'<p class="note" id="note"></p>';
@@ -722,6 +722,10 @@ $('main').addEventListener('click',async e=>{
     const Q=native&&Cap.Plugins&&Cap.Plugins.SimmerQuit;
     if(Q&&Q.quit)Q.quit().catch(()=>AppP&&AppP.exitApp());else if(AppP)AppP.exitApp();else flash('Closing only works in the Android app.');
   }
+  if(act==='checkUpd')checkUpdate();
+  if(act==='getUpd')getUpdate();
+  if(act==='updPerm'){if(Upd)Upd.openPermission().catch(()=>{});upd={...upd,waitPerm:true}}
+  if(act==='updBrowser'&&upd.url)location.href=upd.url;
   if(act==='pickRestore')$('restoreFile').click();
   if(act==='pickSnd')$('sndFile').click();
   if(act==='pauseAll'){cfg={...cfg,pausedAt:Date.now()};saveCfg();flash('Burners off. All clocks paused.')}
@@ -774,6 +778,51 @@ async function autoBackup(loud){
 let appVer='';
 if(AppP&&AppP.getInfo)AppP.getInfo().then(i=>{appVer=`${i.version} (build ${i.build})`;const v=$('ver');if(v)v.textContent=appVer}).catch(()=>{});
 if(!native)appVer='web preview';
+
+/* ---------- updates: find the newest build of this major version, download it, open Android's installer ---------- */
+const Upd=native&&Cap.Plugins&&Cap.Plugins.SimmerUpdate;
+const vnum=s=>String(s).replace(/^v/,'').split(/[ .]/).concat(['0','0','0']).slice(0,3).map(n=>parseInt(n,10)||0);
+function showUpd(){const e=$('upd');if(e)e.innerHTML=updHtml()}
+function updHtml(){
+  const b=(act,l,ghost)=>`<button class="btn${ghost?' ghost':''}" style="margin-top:8px" data-act="${act}">${l}</button>`;
+  let h=upd.msg?`<p>${upd.msg}</p>`:'';
+  if(upd.state==='new')h+=b('getUpd','Download and install');
+  if(upd.state==='dl')h+=`<div class="ontime" style="height:10px;margin-top:8px"><i style="width:${Math.max(2,upd.pct||0)}%"></i></div>`;
+  if(upd.state==='perm')h+=b('updPerm','Open the setting')+b('getUpd','I turned it on, install now',true);
+  if(upd.state==='ready')h+=b('getUpd','Install again',true);
+  if(upd.state==='fail'&&upd.url)h+=b('updBrowser','Download in my browser instead',true);
+  return h;
+}
+async function checkUpdate(){
+  upd={msg:'Checking…'};showUpd();
+  try{
+    const r=await fetch('https://api.github.com/repos/Evil-Mammoth/TaskClock/releases?per_page=30');if(!r.ok)throw 0;
+    const cur=vnum(appVer||'0'),rel=(await r.json()).filter(x=>!x.draft&&vnum(x.tag_name)[0]===cur[0]&&x.assets.some(a=>/\.apk$/.test(a.name)));
+    rel.sort((a,b)=>{const x=vnum(a.tag_name),y=vnum(b.tag_name);return (y[0]-x[0])||(y[1]-x[1])||(y[2]-x[2])});
+    const n=rel[0],nv=n&&vnum(n.tag_name),newer=n&&((nv[1]-cur[1])||(nv[2]-cur[2]))>0;
+    if(!newer){upd={msg:'You have the newest version. Nice and fresh.'};return showUpd()}
+    const apk=n.assets.find(a=>/\.apk$/.test(a.name));
+    upd={state:'new',url:apk.browser_download_url,name:n.name||n.tag_name,msg:`<b>${esc(n.name||n.tag_name)}</b> is out.`};
+  }catch(_){upd={msg:'Couldn\'t check right now. Are you online?'}}
+  showUpd();
+}
+async function getUpdate(){
+  if(!Upd){upd={...upd,state:'fail',msg:'In-app updates only work in the Android app.'};return showUpd()}
+  try{
+    if(upd.state!=='ready'&&upd.state!=='perm'){
+      upd={...upd,state:'dl',pct:0,msg:`Downloading ${esc(upd.name)}…`};showUpd();
+      const l=await Upd.addListener('progress',e=>{if(e.percent>=0){upd.pct=e.percent;const i=document.querySelector('#upd .ontime i');if(i)i.style.width=Math.max(2,e.percent)+'%'}});
+      try{await Upd.download({url:upd.url})}finally{l.remove()}
+      upd={...upd,state:'ready'};
+    }
+    const {allowed}=await Upd.canInstall();
+    if(!allowed){upd={...upd,state:'perm',waitPerm:false,msg:'Downloaded. One last step: Android needs you to let Simmer install updates. Tap <b>Open the setting</b>, turn on <b>Allow from this source</b>, then come back. You only have to do this once.'};return showUpd()}
+    upd={...upd,state:'ready',msg:'Opening the installer. Tap <b>Update</b>. Your tasks stay put.'};showUpd();
+    await Upd.install();
+  }catch(e){upd={...upd,state:'fail',msg:'The download didn\'t work. Check your internet, or get it from your browser instead.'};showUpd()}
+}
+/* coming back from the "Install unknown apps" setting: carry on with the install */
+if(AppP)AppP.addListener('resume',()=>{if(upd.waitPerm&&upd.state==='perm'){upd.waitPerm=false;getUpdate()}});
 /* ---------- home screen widget ---------- */
 const Wid=native&&Cap.Plugins&&Cap.Plugins.SimmerWidget;
 function refreshWidget(){if(Wid&&Wid.refresh)Wid.refresh().catch(()=>{})}
