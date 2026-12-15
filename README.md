@@ -12,7 +12,7 @@ instead of a static to-do list.
 - Pause everything (sick days, vacation) and reset all clocks
 - Runs fully offline. Tasks are saved on the phone, no account needed
 - Backup and restore from Settings
-- v2: boil-over alerts, a done sound you can pick or upload, swipe between pages
+- v2: every-other-day tasks, a done sound you can pick or upload, swipe between pages
 
 ## Install on an Android phone
 
