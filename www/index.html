@@ -129,12 +129,19 @@ main>h1,main>.tag,main>.sub{padding-right:92px}
 #pot[hidden]{display:none}
 #pot svg{width:100%;height:100%;overflow:visible;display:block}
 #pot .ink{stroke:#1f2630;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#pot .face>g,#pot .bub,#pot .foam,#pot .steam,#pot .sweat,#pot .zz{display:none}
+#pot .hat,#pot .scarf,#pot .dust,#pot .spark,#pot .face>g,#pot .bub,#pot .foam,#pot .steam,#pot .sweat,#pot .zz{display:none}
 #pot .m0 .f0,#pot .m1 .f1,#pot .m2 .f2,#pot .m3 .f3,#pot .m4 .f4,#pot .sl .fz{display:inline}
 #pot .m2 .b1,#pot .m2 .b2,#pot .m3 .b1,#pot .m3 .b2,#pot .m3 .b3,#pot .m3 .b4,#pot .m4 .bub{display:inline}
 #pot .m3 .steam,#pot .m4 .steam,#pot .m3 .sweat,#pot .m4 .sweat,#pot .m4 .foam,#pot .sl .zz{display:inline}
 #pot .flush{opacity:0;transition:opacity .8s}
 #pot .m2 .flush{opacity:.1}#pot .m3 .flush{opacity:.24}#pot .m4 .flush{opacity:.4}
+/* pot buddy grows with steady use: hat, scarf, copper, gold; shines when you're on a roll, gets dusty when he's left alone */
+#pot.lv1 .hat,#pot.lv2 .hat,#pot.lv3 .hat,#pot.lv4 .hat,#pot.lv2 .scarf,#pot.lv3 .scarf,#pot.lv4 .scarf,#pot.dusty .dust,#pot.shiny .spark{display:inline}
+#pot.lv3 #potG stop:nth-child(1){stop-color:#f2b38a}#pot.lv3 #potG stop:nth-child(2){stop-color:#c8743f}#pot.lv3 #potG stop:nth-child(3){stop-color:#8a4a24}
+#pot.lv4 #potG stop:nth-child(1){stop-color:#fde68a}#pot.lv4 #potG stop:nth-child(2){stop-color:#e0a82e}#pot.lv4 #potG stop:nth-child(3){stop-color:#a16207}
+#pot.dusty svg{filter:saturate(.35) brightness(.95)}
+#pot .spark path{transform-box:fill-box;transform-origin:50% 50%;animation:twinkle 1.6s ease-in-out infinite}#pot .spark path+path{animation-delay:.55s}#pot .spark path+path+path{animation-delay:1.1s}
+@keyframes twinkle{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1);opacity:1}}
 #pot .cheek{opacity:.55}#pot .m3 .cheek,#pot .m4 .cheek{opacity:0}
 #pot .arm{transform-box:view-box;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 #pot .armL{transform-origin:15px 60px}#pot .armR{transform-origin:85px 60px}
@@ -189,7 +196,9 @@ main>h1,main>.tag,main>.sub{padding-right:92px}
 <g fill="#eef5fb" stroke="#1f2630" stroke-width="1.2"><circle class="bub b1" cx="21" cy="39" r="3"/><circle class="bub b2" cx="78" cy="39" r="3.2"/><circle class="bub b3" cx="29" cy="37" r="2.4"/><circle class="bub b4" cx="70" cy="37" r="2.2"/><circle class="bub b5" cx="50" cy="35" r="3.4"/><circle class="bub b6" cx="41" cy="36" r="2"/></g>
 <rect class="ink" x="10" y="40" width="80" height="8" rx="4" fill="#a9b4c0"/>
 <path class="foam ink" d="M11 44H89V48q-4 8-8 0q-6 10-12 0q-6 6-12 0q-6 12-12 0q-6 6-12 0q-6 9-12 0q-6 6-12 0Z" fill="#f4f8fb" stroke-width="1.6"/>
-<g class="lid"><path class="ink" d="M14 41Q50 16 86 41Z" fill="url(#potG)"/><rect class="ink" x="44" y="17" width="12" height="7" rx="3.5" fill="#3a4552"/></g>
+<g class="lid"><path class="ink" d="M14 41Q50 16 86 41Z" fill="url(#potG)"/><rect class="ink" x="44" y="17" width="12" height="7" rx="3.5" fill="#3a4552"/><g class="hat"><path class="ink" d="M40 19V9h20v10Z" fill="#fff" stroke-width="2"/><path class="ink" d="M40 11a7 7 0 0 1 2-12a8.5 8.5 0 0 1 16 0a7 7 0 0 1 2 12Z" fill="#fff" stroke-width="2"/><path d="M47 3v6M53 3v6" stroke="#cfd6de" stroke-width="1.5" stroke-linecap="round"/></g></g>
+<g class="scarf"><path d="M14 48H86V54H14Z" fill="#e5484d" clip-path="url(#potC)"/><path class="ink" d="M14 48H86M14 54H86" stroke-width="1.6" clip-path="url(#potC)"/><path class="ink" d="M72 52L86 52L80 66Z" fill="#e5484d" stroke-width="1.8"/><circle cx="79" cy="56" r="1.3" fill="#fff"/><circle cx="24" cy="51" r="1.1" fill="#fff"/><circle cx="40" cy="51" r="1.1" fill="#fff"/><circle cx="56" cy="51" r="1.1" fill="#fff"/></g>
+<g class="dust"><path d="M14 44L30 44M14 44L14 58M14 44L27 55M18 44Q19 48 14 49M23 44Q24 52 14 54" stroke="#6b7480" stroke-width="1.1" fill="none" opacity=".9"/><g fill="#8b949e" opacity=".55"><circle cx="58" cy="84" r="1.4"/><circle cx="66" cy="80" r="1"/><circle cx="34" cy="85" r="1.2"/><circle cx="46" cy="29" r="1"/><circle cx="62" cy="31" r="1.3"/></g></g>
 <g class="arm armL"><path class="ink" d="M15 60Q5 62 4 72" fill="none" stroke-width="6"/><path d="M15 60Q5 62 4 72" fill="none" stroke="#a9b4c0" stroke-width="2.6" stroke-linecap="round"/><circle class="ink" cx="4" cy="74" r="4.4" fill="#e9eef3" stroke-width="2"/></g><g class="arm armR"><path class="ink" d="M85 60Q95 62 96 72" fill="none" stroke-width="6"/><path d="M85 60Q95 62 96 72" fill="none" stroke="#a9b4c0" stroke-width="2.6" stroke-linecap="round"/><circle class="ink" cx="96" cy="74" r="4.4" fill="#e9eef3" stroke-width="2"/></g>
 <ellipse class="cheek" cx="29" cy="70" rx="5" ry="3" fill="#ff7a8a"/><ellipse class="cheek" cx="71" cy="70" rx="5" ry="3" fill="#ff7a8a"/>
 <g class="face" fill="none">
@@ -200,6 +209,7 @@ main>h1,main>.tag,main>.sub{padding-right:92px}
 <g class="f4"><path class="ink" d="M30 51L43 48M57 48L70 51"/><circle class="ink" cx="38" cy="61" r="6.5" fill="#fff" stroke-width="1.8"/><circle class="ink" cx="62" cy="61" r="6.5" fill="#fff" stroke-width="1.8"/><circle cx="38" cy="61" r="1.6" fill="#1f2630"/><circle cx="62" cy="61" r="1.6" fill="#1f2630"/><ellipse class="ink" cx="50" cy="79" rx="5.5" ry="6.5" fill="#4a1f24"/></g>
 <g class="fz"><path class="ink" d="M33 62Q38 66 43 62M57 62Q62 66 67 62"/><circle class="ink" cx="50" cy="75" r="2.4"/></g>
 </g>
+<g class="spark" fill="#fcd34d" stroke="#b45309" stroke-width=".8"><path d="M6 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/><path d="M94 22l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6Z"/><path d="M92 88l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4Z"/></g>
 <path class="sweat ink" d="M82 46q5 7 0 9q-5-2 0-9Z" fill="#7cc4ff" stroke-width="1.4"/>
 <g class="zz" fill="#9fb3c8" font-family="Rubik,sans-serif" font-weight="700"><text x="74" y="22" font-size="13">z</text><text x="82" y="12" font-size="10">z</text></g>
 </g></g></svg></div>
@@ -369,6 +379,8 @@ function statsPage(){
     <div class="tile"><span>On time</span><b>${S.rate==null?'–':S.rate+'%'}</b><small>${S.rate==null?'Finish a repeat task twice to see this':'of repeat tasks, last 30 days'}</small></div>
     <div class="tile"><span>Hottest streak</span><b>${S.top&&S.top.streak?'🔥 '+S.top.streak:'–'}</b><small>${S.top&&S.top.streak?esc(S.top.name):'Finish things on time to start one'}</small></div>
   </div>`;
+  const P=potLevel(),L=POT_LV[P.lv];
+  h+=`<h2>Pot buddy</h2><div class="card"><h3>${L.n}</h3><p>${P.total} day${P.total===1?'':'s'} with something finished. ${P.next?`${P.next.d-P.total} more to become a <b>${P.next.n}</b> and earn ${P.next.g}.`:'He\'s reached the top. Solid gold!'}</p>${P.next?`<div class="ontime" style="height:8px;margin-top:8px"><i style="width:${Math.round((P.total-L.d)/(P.next.d-L.d)*100)}%"></i></div>`:''}<p style="margin-top:8px">${P.dusty?'He\'s getting <b>dusty</b>. Finish anything to cheer him up.':P.shiny?'<b>Sparkling!</b> You finished things on '+P.recent+' of the last 14 days.':`Finish something on 10 of 14 days (mostly on time) and he'll sparkle. So far: ${P.recent} of 14.`}</p></div>`;
   /* calendar heat map: one square per day, darker green = more done */
   const per={};for(const x of S.times){const k=dayKey(x);per[k]=(per[k]||0)+1}
   const d0=new Date();d0.setHours(0,0,0,0);const start=new Date(d0);start.setDate(d0.getDate()-((d0.getDay()+6)%7)-7*(W-1));
@@ -440,7 +452,7 @@ function render(){
     h+=`<div class="card"><h3>Pause everything</h3><p>Sick or on vacation? Turn off all the burners and freeze every clock. When you resume, they pick up where they stopped.</p>${cfg.pausedAt?`<p>Paused since ${new Date(cfg.pausedAt).toLocaleString()}.</p><button class="btn" data-act="resumeAll">Resume all clocks</button>`:`<button class="btn" data-act="pauseAll">Pause all clocks</button>`}</div>`;
     h+=`<div class="card"><h3>Reset all clocks</h3><p>Start every daily, weekly and monthly task fresh from now, without counting it as done. Use this after a long break.</p>${confirmReset?`<div class="btns"><button class="btn warn" data-act="resetAll">Yes, reset all</button><button class="btn ghost" data-act="noReset">Cancel</button></div>`:`<button class="btn ghost" data-act="askReset">Reset all clocks</button>`}</div>`;
     h+=`<div class="card"><div class="sw"><h3>Vibration</h3><button class="btn ${cfg.buzz===false?'':'ghost'}" style="width:auto;padding:0 16px" data-act="buzzToggle">${cfg.buzz===false?'Turn on':'Turn off'}</button></div><p>${cfg.buzz===false?'Off. No buzzing.':'On. A small buzz when you switch pages and when a task pops.'}</p></div>`;
-    h+=`<div class="card"><div class="sw"><h3>Pot buddy</h3><button class="btn ${cfg.pot===false?'':'ghost'}" style="width:auto;padding:0 16px" data-act="potToggle">${cfg.pot===false?'Show him':'Hide him'}</button></div><p>The little pot in the top corner. He's calm when a page is all done, and gets more stressed and bubbly the more it's left undone. Tap him to hear how he's doing.</p></div>`;
+    h+=`<div class="card"><div class="sw"><h3>Pot buddy</h3><button class="btn ${cfg.pot===false?'':'ghost'}" style="width:auto;padding:0 16px" data-act="potToggle">${cfg.pot===false?'Show him':'Hide him'}</button></div><p>The little pot in the top corner. He's calm when a page is all done, and gets more stressed and bubbly the more it's left undone. Tap him to hear how he's doing. He earns a chef's hat and more as you keep using Simmer. See Stats for his level.</p></div>`;
     h+=`<div class="card"><h3>Done sound</h3><p>Plays when you finish a task.</p><select class="inp" id="snd">${Object.entries(SOUNDS).map(([k,v])=>`<option value="${k}" ${(cfg.sound||'pop')===k?'selected':''}>${v}</option>`).join('')}${soundData?`<option value="custom" ${cfg.sound==='custom'?'selected':''}>Your sound: ${esc(cfg.soundName||'uploaded')}</option>`:''}</select><div class="btns"><button class="btn ghost" data-act="testSnd">Play it</button><button class="btn ghost" data-act="pickSnd">Upload a sound</button></div><p style="margin-top:8px">Upload an MP3, OGG or other sound file from your phone, up to 2 MB. Short clips work best.</p><input type="file" id="sndFile" accept="audio/*,.mp3,.ogg,.wav,.m4a" hidden></div>`;
     h+=`<div class="card"><h3>Automatic backup</h3><p>${FS?`Simmer saves a backup file to your phone's <b>Documents/Simmer</b> folder every time your tasks change. It stays there even if you uninstall the app. ${cfg.lastAuto?`Last saved ${new Date(cfg.lastAuto).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:'Nothing saved yet.'}`:'Only in the Android app.'}</p><div class="btns">${FS?'<button class="btn ghost" data-act="autoNow">Save backup now</button>':''}<button class="btn ghost" data-act="pickRestore">Restore from a file</button></div><input type="file" id="restoreFile" accept=".json,application/json,text/plain" hidden><p style="margin-top:8px">To restore on a new or reset phone: install Simmer, tap Restore from a file, and open <b>simmer-backup.json</b> from Documents/Simmer.</p></div>`;
     h+=`<div class="card"><h3>Copy and paste backup</h3><p>Uninstalling the app deletes your tasks. Copy a backup first and keep it somewhere safe, like a note or an email to yourself. To restore, paste it here and tap Restore.</p>${backup===null?`<div class="btns"><button class="btn ghost" data-act="exportB">Copy backup</button><button class="btn ghost" data-act="importB">Restore a backup</button></div>`:`<textarea id="bk" spellcheck="false" placeholder="Paste your backup here">${esc(backup)}</textarea><div class="btns">${backup?'':'<button class="btn" data-act="restoreB">Restore</button>'}<button class="btn ghost" data-act="closeB">Done</button></div>`}</div>`;
@@ -508,11 +520,38 @@ function potMood(){
   const v=.6*w.reduce((a,b)=>a+b,0)/w.length+.4*Math.max(...w);
   return v<.08?'m0':v<.25?'m1':v<.45?'m2':v<.7?'m3':'m4';
 }
+/* ---------- pot buddy levels ---------- */
+const POT_LV=[{d:0,n:'Kitchen newbie',g:'a plain pot, ready to learn'},{d:7,n:'Line cook',g:'a chef\'s hat'},{d:21,n:'Sous chef',g:'a red neckerchief'},{d:45,n:'Head chef',g:'a shiny copper coat'},{d:90,n:'Master chef',g:'solid gold'}];
+function activeDays(){
+  const set=new Set(cfg.days||[]);
+  for(const t of Object.values(tasks)){for(const x of t.hist||[])set.add(dayKey(x));if(t.freq==='oneoff'&&t.done)set.add(dayKey(t.done))}
+  return set;
+}
+function potLevel(){
+  const days=activeDays(),total=days.size,now=Date.now();
+  let lv=0;POT_LV.forEach((L,i)=>{if(total>=L.d)lv=i});
+  let recent=0,lastAgo=Infinity;for(let i=0;i<14;i++){if(days.has(dayKey(now-i*DAY))){recent++;lastAgo=Math.min(lastAgo,i)}}
+  let ok=0,n=0;for(const t of Object.values(tasks))if(t.freq!=='oneoff'){const o=onTime(t,now-14*DAY);ok+=o.ok;n+=o.n}
+  const rate=n?ok/n:null,ts=Object.values(tasks);
+  const oldTask=ts.some(t=>(t.created||t.last)<now-5*DAY);
+  const dusty=!cfg.pausedAt&&oldTask&&lastAgo>=5;
+  const shiny=!dusty&&recent>=10&&(rate==null||rate>=.7);
+  return {lv,total,recent,rate,dusty,shiny,next:POT_LV[lv+1]||null};
+}
+function markActive(){const k=dayKey(Date.now()),d=cfg.days||[];if(!d.includes(k))cfg={...cfg,days:[...d,k]}}
+const POT_EXTRA={
+  dusty:["Is anyone there? I'm collecting dust.","Achoo! It's been a while.","Finish one thing and I'll shake off this dust."],
+  shiny:["We're on a roll! Look at me sparkle.","Ten days in two weeks? I'm glowing.","Chef's kiss. Keep it up."]
+};
 const POT_NAME={m0:'happy',m1:'content',m2:'a bit worried',m3:'stressed',m4:'boiling over',sl:'asleep'};
 let potLast=null,potT=null;
 function pot(){
   const el=$('pot');if(!el)return;
   el.hidden=cfg.pot===false;if(el.hidden)return;
+  const P=potLevel(),cls=`lv${P.lv}${P.dusty?' dusty':''}${P.shiny?' shiny':''}`;
+  if(el.dataset.lv!==cls){el.setAttribute('class',cls);el.dataset.lv=cls}
+  if(cfg.potLv==null){cfg={...cfg,potLv:P.lv};cache()}
+  else if(P.lv>cfg.potLv){cfg={...cfg,potLv:P.lv};cache();setTimeout(()=>{const s=$('potSay');s.textContent=`I'm a ${POT_LV[P.lv].n} now! I earned ${POT_LV[P.lv].g}.`;s.classList.add('on');clearTimeout(potT);potT=setTimeout(()=>s.classList.remove('on'),5000)},700);flash(`Pot buddy levelled up: ${POT_LV[P.lv].n}!`)}
   const m=potMood();if(m===potLast)return;
   const was=potLast;potLast=m;
   $('potM').setAttribute('class',m);el.setAttribute('aria-label','Pot buddy, '+POT_NAME[m]);
@@ -538,7 +577,8 @@ function potHop(dir){
 $('pot').addEventListener('click',()=>{
   const s=$('potSay'),m=potLast||potMood();
   const ts=KIND[tab]&&tab!=='oneoff'?list(tab):list().filter(t=>t.freq!=='oneoff'),o=ts.filter(t=>st(t).over).length;
-  s.textContent=rnd(POT_SAY[m])+(o&&m!=='sl'?` (${o} overdue${tab==='home'||tab==='prefs'?'':' here'})`:'');
+  const P=potLevel(),ex=m!=='sl'&&Math.random()<.5&&(P.dusty?'dusty':P.shiny?'shiny':'');
+  s.textContent=ex?rnd(POT_EXTRA[ex]):rnd(POT_SAY[m])+(o&&m!=='sl'?` (${o} overdue${tab==='home'||tab==='prefs'?'':' here'})`:'');
   s.classList.add('on');buzz('page');clearTimeout(potT);potT=setTimeout(()=>s.classList.remove('on'),3200);
   if(!reduceMotion&&$('pot').animate&&!potHopping)$('pot').animate([{transform:'none'},{transform:'rotate(-8deg)'},{transform:'rotate(8deg)'},{transform:'none'}],{duration:400});
 });
@@ -552,7 +592,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 function complete(id,el){
   const t=tasks[id];if(!t)return;const prev={...t};
-  burst(el);playDone();
+  burst(el);playDone();markActive();
   if(t.freq==='oneoff'){save({...t,done:Date.now()});flash(`${t.name} is off the board. One less pot on the stove.`,()=>save(prev));return}
   const s0=st(t),n=Date.now(),streak=s0.over?0:(t.streak||0)+1;
   save({...t,last:n,paused:null,snooze:null,count:(t.count||0)+1,streak,best:Math.max(t.best||0,streak),hist:[n,...(t.hist||[])].slice(0,60)});
