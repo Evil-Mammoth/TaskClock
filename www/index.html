@@ -562,6 +562,31 @@ function pot(){
   if(was&&!potHopping&&!reduceMotion&&el.animate&&m<was&&m!=='sl')
     el.animate([{transform:'none'},{transform:'translateY(-18px) scale(1.05)'},{transform:'scale(1.1,.9)'},{transform:'none'}],{duration:600,easing:'ease-out'});
 }
+/* ---------- greeting when you open the app ---------- */
+const GREET={
+  m0:["{hi}! Nothing on the stove needs you. Put your feet up.","{hi}! Every pot is behaving. I'm so proud.","{hi}! Cool, calm and collected. That's us.","{hi}! Not a bubble in sight. Tea?"],
+  m1:["{hi}! Just a gentle simmer today.","{hi}! A couple of pots are warming up, nothing scary.","{hi}! Smells nice in here. Keep it low and slow.","{hi}! All cozy. Maybe give something a stir later."],
+  m2:["{hi}! A few things are starting to bubble.","{hi}! I could use a stir or two soon.","{hi}! Getting toasty. Let's knock one out?","{hi}! Lid's starting to rattle a little."],
+  m3:["{hi}… it's getting steamy in here. Help?","Oh good, you're here! Things are boiling.","{hi}! I'm sweating. Pick one and hold it down?","You're back! Quick, grab a pot holder."],
+  m4:["THANK GOODNESS you're here! Everything is boiling over!","{hi}!! The smoke alarm is warming up!","Help! I'm spilling everywhere! Any one task will do!","SOS! Pots on fire! Start with the red ones!"],
+  sl:["Zzz… oh, {hi}. Burners are still off. Enjoy the break.","{hi}! Still on vacation mode. No rush."],
+  empty:["{hi}! I'm {name}. Add a task and I'll keep an eye on it.","{hi}! Empty stove. Tap + Add and let's cook."],
+  dusty:["{hi}! I missed you! I've been gathering dust.","Oh, you're back! *cough* Let's dust me off with one quick task.","{hi}, stranger! Shall we cook something?"]
+};
+function greet(){
+  const el=$('pot'),s=$('potSay');if(!el||el.hidden||cfg.pot===false)return;
+  let m='m0';
+  if(cfg.pausedAt)m='sl';else{const w=list().map(potWeight).filter(x=>x!=null);if(w.length){const v=.6*w.reduce((a,b)=>a+b,0)/w.length+.4*Math.max(...w);m=v<.08?'m0':v<.25?'m1':v<.45?'m2':v<.7?'m3':'m4'}}
+  if(m!=='sl'&&m!=='m3'&&m!=='m4'&&potLevel().dusty)m='dusty';
+  if(!Object.keys(tasks).length)m='empty';
+  const hr=new Date().getHours(),hi=hr<5?'Up late':hr<12?'Morning':hr<17?'Afternoon':hr<22?'Evening':'Up late';
+  s.textContent=rnd(GREET[m]).replace('{hi}',hi).replace('{name}',potName());
+  s.classList.add('on');clearTimeout(potT);potT=setTimeout(()=>s.classList.remove('on'),5500);
+  if(!reduceMotion&&el.animate&&!potHopping)el.animate([{transform:'none'},{transform:'translateY(-14px) scale(1.04)'},{transform:'scale(1.08,.92)'},{transform:'none'}],{duration:600,easing:'ease-out',delay:150});
+}
+setTimeout(greet,900);
+let awayAt=0;
+if(AppP){AppP.addListener('pause',()=>{awayAt=Date.now()});AppP.addListener('resume',()=>{if(awayAt&&Date.now()-awayAt>5*60e3)setTimeout(greet,500)})}
 let potHopping=false;
 function potHop(dir){
   const el=$('pot');if(!el||el.hidden||reduceMotion||!el.animate)return;

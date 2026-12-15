@@ -15,6 +15,7 @@
 - **Update button in Settings.** Go to Settings, scroll to **About** and tap **Check for updates**. If there's a newer v3 build, tap **Download and install**. Simmer downloads it and opens Android's installer, where you tap **Update**. The first time, Android asks you to let Simmer install apps. Tap **Open the setting**, turn on **Allow from this source**, then come back. If the download fails, there's a button to get it in your browser instead.
 - **Pot buddy levels up.** The more days you finish something, the more he earns: a **chef's hat** at 7 days, a **red neckerchief** at 21, a **copper coat** at 45 and **solid gold** at 90. He **sparkles** when you finish something on 10 of the last 14 days (mostly on time). If you leave him alone for 5 days, he gets **dusty**. His level and what's next are on the Stats page. Days you already finished things count too.
 - **Name your pot buddy.** In Settings, type a name under his card. He'll go by that name in Settings, on Stats, and when he levels up.
+- **Your pot buddy says hi.** When you open Simmer, or come back to it after a few minutes, he greets you with a quip that matches how things are going. When everything's calm he's relaxed, when tasks pile up he panics, and when you've been away a while he's dusty and missed you.
 
 ---
 **To install:** download **Simmer.apk** below on your Android phone, open it, and tap Install. Installing over an older version keeps your tasks. If the installer gets stuck on "Installing…", restart your phone and try again.
