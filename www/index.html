@@ -15,8 +15,6 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
-@keyframes inL{from{transform:translateX(40px);opacity:.3}}@keyframes inR{from{transform:translateX(-40px);opacity:.3}}
-main.inL{animation:inL .22s ease-out}main.inR{animation:inR .22s ease-out}
 main{max-width:640px;margin:0 auto;padding:16px 14px calc(170px + env(safe-area-inset-bottom))}
 h1{font-size:34px;line-height:1.05;margin:8px 0 4px;font-weight:700;letter-spacing:-.02em}
 .sub{color:var(--mute);margin:0 0 14px;font-size:15px}
@@ -333,9 +331,20 @@ document.addEventListener('touchend',e=>{
   if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;sw=null;
   if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||formOpen())return;
   const i=TABS.indexOf(tab),j=i+(dx<0?1:-1);if(i<0||j<0||j>=TABS.length)return;
-  goTab(TABS[j]);const m=$('main');m.classList.remove('inL','inR');void m.offsetWidth;m.classList.add(dx<0?'inL':'inR');
+  goTab(TABS[j]);
 },{passive:true});
-function goTab(t){tab=t;confirmReset=false;backup=null;try{localStorage.setItem(TABK,tab)}catch(_){}render();scrollTo(0,0)}
+function showTab(t){tab=t;confirmReset=false;backup=null;try{localStorage.setItem(TABK,tab)}catch(_){}render();scrollTo(0,0)}
+/* revolving door: the old page turns away on its centre line, the next one turns in from the other side */
+let door=0;
+function goTab(t){
+  const from=TABS.indexOf(tab),to=TABS.indexOf(t),m=$('main');
+  if(t===tab||reduceMotion||!m.animate||from<0||to<0)return showTab(t);
+  const dir=to>from?1:-1,my=++door,P='perspective(1100px) ';
+  m.getAnimations().forEach(a=>a.cancel());
+  m.animate([{transform:P+'rotateY(0deg)',opacity:1},{transform:P+`rotateY(${-70*dir}deg)`,opacity:.15}],{duration:150,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'})
+   .finished.then(()=>{if(my!==door)return;showTab(t);m.getAnimations().forEach(a=>a.cancel());
+     m.animate([{transform:P+`rotateY(${70*dir}deg)`,opacity:.15},{transform:P+'rotateY(0deg)',opacity:1}],{duration:240,easing:'cubic-bezier(.15,.6,.3,1)'})}).catch(()=>{});
+}
 $('fab').addEventListener('click',()=>openForm());
 $('bar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)goTab(b.dataset.tab)});
 $('main').addEventListener('click',async e=>{
