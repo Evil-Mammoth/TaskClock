@@ -295,6 +295,7 @@ function render(){
     h+=`<div class="card"><h3>Done sound</h3><p>Plays when you finish a task.</p><select class="inp" id="snd">${Object.entries(SOUNDS).map(([k,v])=>`<option value="${k}" ${(cfg.sound||'pop')===k?'selected':''}>${v}</option>`).join('')}${soundData?`<option value="custom" ${cfg.sound==='custom'?'selected':''}>Your sound: ${esc(cfg.soundName||'uploaded')}</option>`:''}</select><div class="btns"><button class="btn ghost" data-act="testSnd">Play it</button><button class="btn ghost" data-act="pickSnd">Upload a sound</button></div><p style="margin-top:8px">Upload an MP3, OGG or other sound file from your phone, up to 2 MB. Short clips work best.</p><input type="file" id="sndFile" accept="audio/*,.mp3,.ogg,.wav,.m4a" hidden></div>`;
     h+=`<div class="card"><h3>Automatic backup</h3><p>${FS?`Simmer saves a backup file to your phone's <b>Documents/Simmer</b> folder every time your tasks change. It stays there even if you uninstall the app. ${cfg.lastAuto?`Last saved ${new Date(cfg.lastAuto).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:'Nothing saved yet.'}`:'Only in the Android app.'}</p><div class="btns">${FS?'<button class="btn ghost" data-act="autoNow">Save backup now</button>':''}<button class="btn ghost" data-act="pickRestore">Restore from a file</button></div><input type="file" id="restoreFile" accept=".json,application/json,text/plain" hidden><p style="margin-top:8px">To restore on a new or reset phone: install Simmer, tap Restore from a file, and open <b>simmer-backup.json</b> from Documents/Simmer.</p></div>`;
     h+=`<div class="card"><h3>Copy and paste backup</h3><p>Uninstalling the app deletes your tasks. Copy a backup first and keep it somewhere safe, like a note or an email to yourself. To restore, paste it here and tap Restore.</p>${backup===null?`<div class="btns"><button class="btn ghost" data-act="exportB">Copy backup</button><button class="btn ghost" data-act="importB">Restore a backup</button></div>`:`<textarea id="bk" spellcheck="false" placeholder="Paste your backup here">${esc(backup)}</textarea><div class="btns">${backup?'':'<button class="btn" data-act="restoreB">Restore</button>'}<button class="btn ghost" data-act="closeB">Done</button></div>`}</div>`;
+    h+=`<div class="card"><h3>Close Simmer completely</h3><p>Fully shuts the app down, not just to the background, and takes it off your recent apps. Your tasks are saved first.</p><button class="btn ghost" data-act="quitApp">Close Simmer</button></div>`;
     h+=`<div class="card"><h3>About</h3><p>Simmer version <b id="ver">${esc(appVer||'…')}</b></p></div>`;
     h+=`<div class="card"><h3>How the colours work</h3><div class="legend">${[0,.25,.5,.75].map(r=>`<span style="background:hsl(${135-80*r} 72% 42%)"></span>`).join('')}<span style="background:hsl(46 95% 46%)"></span><span style="background:hsl(26 95% 50%)"></span><span style="background:hsl(4 82% 50%)"></span><span style="background:hsl(354 85% 38%)"></span></div><div class="lgl"><span>Simmering</span><span>Bubbling</span><span>Boiling over</span></div><p style="margin-top:10px">Bars drain from green toward yellow until due. Once overdue they step to orange and red: a daily task every day, a weekly task every two days, a monthly task every week.</p></div>`;
   }
@@ -499,6 +500,14 @@ $('main').addEventListener('click',async e=>{
   if(act==='testSnd'){unlockAudio();playDone(true)}
   if(act==='buzzToggle'){cfg={...cfg,buzz:cfg.buzz===false};saveCfg();buzz('page')}
   if(act==='autoNow'){await autoBackup(true)}
+  if(act==='quitApp'){
+    const data=JSON.stringify({tasks,cfg});try{localStorage.setItem(LS,data)}catch(_){}
+    try{if(Prefs)await Prefs.set({key:LS,value:data})}catch(_){}
+    try{if(FS)await autoBackup(false)}catch(_){}
+    refreshWidget();
+    const Q=native&&Cap.Plugins&&Cap.Plugins.SimmerQuit;
+    if(Q&&Q.quit)Q.quit().catch(()=>AppP&&AppP.exitApp());else if(AppP)AppP.exitApp();else flash('Closing only works in the Android app.');
+  }
   if(act==='pickRestore')$('restoreFile').click();
   if(act==='pickSnd')$('sndFile').click();
   if(act==='pauseAll'){cfg={...cfg,pausedAt:Date.now()};saveCfg();flash('Burners off. All clocks paused.')}
