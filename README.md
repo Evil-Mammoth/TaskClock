@@ -12,12 +12,16 @@ instead of a static to-do list.
 - Pause everything (sick days, vacation) and reset all clocks
 - Runs fully offline. Tasks are saved on the phone, no account needed
 - Backup and restore from Settings
+- Priority and morning/night tags, snooze, streaks and history, custom repeats
+- Home screen widget, a done sound you can pick or upload, automatic backup file
+- A little pot buddy who gets stressed as your tasks boil over
 
 ## Install on an Android phone
 
 1. On your phone, open this repository's **Releases** page
    (`github.com/evil-mammoth/taskclock/releases`).
-2. Under the newest release, tap **Simmer.apk** to download it.
+2. Under the release marked **Latest** (the stable version), tap **Simmer.apk**
+   to download it. Releases marked **Pre-release** are test builds of the next version.
 3. Open the downloaded file. If Android asks, allow your browser to
    **install unknown apps**, then go back and tap **Install**.
 4. Open Simmer from your home screen.
@@ -29,6 +33,20 @@ Settings first.
 (Simmer was first called TaskClock. The repository and the app's internal id
 still use that name, which keeps updates installing over older versions.)
 
+## Versions
+
+- **`main` is the stable app.** Right now that's v2. v1 (Simmer 1.0.4) stays on the Releases page as the previous stable version.
+- **Each big version is built on its own branch** and published as
+  **pre-releases** named "(... test build)" until it's merged into `main`.
+  v2 was built on `claude/project-thread-ypsp6v`.
+- **Version numbers:** the first number is the big version (1, 2, ...). The last
+  number goes up with every build (2.0.13, 2.0.15, ...). It's the GitHub build
+  number, which is why it can skip.
+- **Every release has patch notes**, kept in `release-notes/`.
+- **Old releases stay on the Releases page**, so you can always go back. Going
+  back to an older version means uninstalling first, so copy a backup in
+  Settings, uninstall, install the older APK, then restore the backup.
+
 ## How it's built
 
 - `www/index.html` is the whole app (HTML, CSS and JavaScript, no build step).
@@ -36,7 +54,9 @@ still use that name, which keeps updates installing over older versions.)
   Tasks are stored with `@capacitor/preferences` (Android app storage), with
   `localStorage` as a fast copy.
 - `.github/workflows/android.yml` builds the APK on GitHub. Pushes to `main`
-  publish it on the Releases page.
+  publish a release, and pushes to the v2 branch publish a pre-release.
+- `.github/workflows/release-notes.yml` copies the patch notes in
+  `release-notes/` onto each release.
 - `assets/` holds the icon source images (`npx @capacitor/assets generate --android`).
 - `android/app/taskclock-debug.keystore` is a fixed debug signing key, so every
   build can update the installed app. It is not for Play Store releases.

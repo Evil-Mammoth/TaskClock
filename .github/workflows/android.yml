@@ -2,11 +2,12 @@ name: Build Android app
 
 # Builds the Simmer APK (the Android install file).
 # - Every push and pull request: the APK is attached to the run as a download.
-# - Pushes to main (or a manual "Run workflow"): the APK is also published on
+# - Pushes to main or the v2 branch (or a manual "Run workflow"): the APK is also published on
 #   the repository's Releases page, which is the easy place to download it from a phone.
 
 on:
   push:
+    paths-ignore: ['release-notes/**']
   pull_request:
   workflow_dispatch:
 
@@ -48,7 +49,8 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          # retry once: Maven Central sometimes answers "429 Too Many Requests"
+          ./gradlew assembleDebug --no-daemon --stacktrace || (sleep 60 && ./gradlew assembleDebug --no-daemon --stacktrace)
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Simmer.apk"
 
       - name: Attach the APK to this run
@@ -58,13 +60,13 @@ jobs:
           path: Simmer.apk
 
       - name: Publish on the Releases page
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/project-thread-ypsp6v'))
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Simmer 1.0.${{ github.run_number }}
-          make_latest: true
+          tag_name: v2.0.${{ github.run_number }}
+          name: Simmer 2.0.${{ github.run_number }}${{ github.ref != 'refs/heads/main' && ' (v2 test build)' || ' (v2, stable)' }}
+          # v2 test builds from the v2 branch are marked as pre-releases
+          prerelease: ${{ github.ref != 'refs/heads/main' }}
+          make_latest: ${{ github.ref == 'refs/heads/main' }}
           files: Simmer.apk
-          body: |
-            Download **Simmer.apk** below on your Android phone, open it, and tap Install.
-            Installing a newer version over an older one keeps your tasks.
+          body_path: release-notes/upcoming.md

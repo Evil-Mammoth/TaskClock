@@ -17,6 +17,11 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
 main{max-width:640px;margin:0 auto;padding:16px 14px calc(170px + env(safe-area-inset-bottom))}
 h1{font-size:34px;line-height:1.05;margin:8px 0 4px;font-weight:700;letter-spacing:-.02em}
+/* the Simmer title burns: a fire gradient that flows left to right through the letters */
+h1.flame{background:linear-gradient(90deg,#b91c1c,#ef4444,#f97316,#fbbf24,#f97316,#ef4444,#b91c1c);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:flame 3s linear infinite;width:max-content}
+@keyframes flame{from{background-position:200% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){h1.flame{animation:none}}
+.tag{margin:2px 0 6px;font-weight:600;font-size:17px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.tag span{color:var(--mute);font-weight:400;font-size:14px}
 .sub{color:var(--mute);margin:0 0 14px;font-size:15px}
 .sub b{color:#e5484d}
 h2{font-size:15px;font-weight:600;margin:20px 0 8px;display:flex;gap:8px;align-items:center}
@@ -24,7 +29,7 @@ h2 .n{color:var(--mute);font-weight:400}
 .paused-banner{background:#3b82f6;color:#fff;border-radius:14px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .paused-banner button{min-height:40px;border:0;border-radius:10px;padding:0 12px;background:#fff;color:#1d4ed8;font-weight:600}
 .rows{display:grid;gap:8px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px;align-items:center}
+.row{display:block}
 .pill{position:relative;height:52px;border-radius:26px;background:var(--track);overflow:hidden;display:flex;align-items:center;gap:8px;padding:0 14px 0 6px;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;cursor:pointer;text-shadow:0 1px 2px rgb(0 0 0/.55)}
 .pill>*{position:relative;z-index:2}
 .pill .fill{position:absolute;inset:0 auto 0 0;z-index:0;border-radius:26px;transition:width .6s,background-color .6s}
@@ -32,14 +37,27 @@ h2 .n{color:var(--mute);font-weight:400}
 .pill.over.l3{animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{50%{filter:brightness(1.18)}}
 .pill .hold{position:absolute;inset:0;z-index:1;width:0;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:26px}
+.b.b2{font-size:14px;letter-spacing:-.5px}
 .b{flex:none;width:40px;height:40px;border-radius:50%;background:rgb(0 0 0/.35);display:grid;place-items:center;font-weight:700;font-size:16px;text-shadow:none}
 .nm{flex:1;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.star{margin-right:5px}
+.when{flex:none;font-size:15px;text-shadow:none}
+/* priority tasks that are due soon or overdue look like they're on fire */
+.pill.fire{overflow:visible;box-shadow:0 0 0 3px #ff7a18,0 0 14px 4px rgb(255 90 0/.55);animation:fire 1.1s ease-in-out infinite alternate}
+.pill.fire::after{content:"";position:absolute;inset:-3px;border-radius:29px;z-index:0;pointer-events:none;background:linear-gradient(0deg,rgb(255 60 0/.0),rgb(255 170 0/.18));}
+@keyframes fire{0%{box-shadow:0 0 0 3px #ff7a18,0 -2px 12px 3px rgb(255 90 0/.5),0 0 22px 2px rgb(255 200 0/.25)}50%{box-shadow:0 0 0 3px #ff4d00,0 -5px 18px 6px rgb(255 120 0/.6),0 0 26px 4px rgb(255 60 0/.3)}100%{box-shadow:0 0 0 3px #ffa21a,0 -3px 15px 4px rgb(255 70 0/.55),0 0 20px 3px rgb(255 220 0/.3)}}
+@media (prefers-reduced-motion:reduce){.pill.fire{animation:none}}
+.nm>i{font-style:normal;display:inline-block}
+.nm.mq{text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 10px),transparent)}
+.nm.mq>i{padding:0 4px;animation:mq var(--mqt,8s) ease-in-out infinite}
+@keyframes mq{0%,18%{transform:translateX(0)}45%,63%{transform:translateX(var(--mqd))}90%,100%{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.nm.mq>i{animation:none}.nm.mq{text-overflow:ellipsis}}
 .tm{flex:none;font-weight:600;font-variant-numeric:tabular-nums;font-size:15px;padding-left:10px;border-left:2px solid rgb(255 255 255/.5)}
 .pill.paused{opacity:.55}
+.pill.snz .tm::after{content:" zz";font-size:11px}
 .pill.paused .tm::after{content:" ❚❚";font-size:11px}
-.chk{width:48px;height:48px;border-radius:50%;border:3px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.chk svg{width:22px;height:22px;stroke:var(--mute);stroke-width:3;fill:none}
-.chk.holding{border-color:var(--go)}.chk.holding svg{stroke:var(--go)}
+select.inp,.file{width:100%;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:0 10px}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .empty{color:var(--mute);background:var(--card);border-radius:14px;padding:14px 16px;font-size:15px}
 .legend{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0 4px}
 .legend span{flex:1}
@@ -72,6 +90,7 @@ input{font-size:16px;min-height:48px;padding:0 12px;border-radius:12px;border:1p
 .seg button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cap{font-size:14px;color:var(--mute);margin-bottom:6px}
+.hist-box{background:var(--bg);border-radius:12px;padding:10px 12px}.hist-box p{margin:2px 0 0;font-size:15px}.hist-box .dates{color:var(--mute);font-size:13px;margin-top:4px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .two button{min-height:50px}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:none;align-items:center;justify-content:space-between;gap:8px;z-index:9;min-height:52px}
@@ -80,11 +99,86 @@ input{font-size:16px;min-height:48px;padding:0 12px;border-radius:12px;border:1p
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
 .note{font-size:13px;color:var(--mute);text-align:center;margin-top:24px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- pot buddy (mascot experiment) ---------- */
+main>h1,main>.tag,main>.sub{padding-right:92px}
+#pot{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:max(10px,calc((100vw - 640px)/2 + 10px));width:84px;height:94px;z-index:3;cursor:pointer;transform-origin:50% 100%;touch-action:manipulation}
+#pot[hidden]{display:none}
+#pot svg{width:100%;height:100%;overflow:visible;display:block}
+#pot .ink{stroke:#1f2630;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#pot .face>g,#pot .bub,#pot .foam,#pot .steam,#pot .sweat,#pot .zz{display:none}
+#pot .m0 .f0,#pot .m1 .f1,#pot .m2 .f2,#pot .m3 .f3,#pot .m4 .f4,#pot .sl .fz{display:inline}
+#pot .m2 .b1,#pot .m2 .b2,#pot .m3 .b1,#pot .m3 .b2,#pot .m3 .b3,#pot .m3 .b4,#pot .m4 .bub{display:inline}
+#pot .m3 .steam,#pot .m4 .steam,#pot .m3 .sweat,#pot .m4 .sweat,#pot .m4 .foam,#pot .sl .zz{display:inline}
+#pot .flush{opacity:0;transition:opacity .8s}
+#pot .m2 .flush{opacity:.1}#pot .m3 .flush{opacity:.24}#pot .m4 .flush{opacity:.4}
+#pot .cheek{opacity:.55}#pot .m3 .cheek,#pot .m4 .cheek{opacity:0}
+#pot .arm{transform-box:view-box;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+#pot .armL{transform-origin:15px 60px}#pot .armR{transform-origin:85px 60px}
+#pot .m0 .armL{transform:rotate(125deg)}#pot .m0 .armR{transform:rotate(-125deg);animation:wave 1.6s ease-in-out infinite}
+#pot .m1 .armL{transform:rotate(15deg)}#pot .m1 .armR{transform:rotate(-15deg)}
+#pot .m2 .armL{transform:rotate(60deg)}#pot .m2 .armR{transform:rotate(-60deg)}
+#pot .m3 .armL{transform:rotate(150deg)}#pot .m3 .armR{transform:rotate(-150deg)}
+#pot .m4 .armL{animation:flailL .35s ease-in-out infinite alternate}#pot .m4 .armR{animation:flailR .35s ease-in-out infinite alternate}
+@keyframes wave{0%,100%{transform:rotate(-125deg)}50%{transform:rotate(-95deg)}}
+@keyframes flailL{from{transform:rotate(95deg)}to{transform:rotate(165deg)}}
+@keyframes flailR{from{transform:rotate(-165deg)}to{transform:rotate(-95deg)}}
+#pot .bob{animation:bob 2.6s ease-in-out infinite}
+#pot .m2 .bob{animation-duration:1.6s}
+#pot .m3 .bob{animation:jit .18s linear infinite}
+#pot .m4 .bob{animation:shake .11s linear infinite}
+#pot .sl .bob{animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-2px)}}
+@keyframes jit{25%{transform:translate(.6px,-.4px)}75%{transform:translate(-.6px,.3px)}}
+@keyframes shake{25%{transform:translate(1.4px,-1px) rotate(1.5deg)}75%{transform:translate(-1.4px,.6px) rotate(-1.5deg)}}
+#pot .lid{transform-box:view-box;transform-origin:50px 41px}
+#pot .m2 .lid{animation:rattle 1.3s ease-in-out infinite}
+#pot .m3 .lid{animation:rattle .5s ease-in-out infinite;--lift:-4px}
+#pot .m4 .lid{animation:rattleBig .26s ease-in-out infinite}
+@keyframes rattle{0%,60%,100%{transform:none}70%{transform:translateY(var(--lift,-2px)) rotate(-3deg)}85%{transform:translateY(var(--lift,-2px)) rotate(3deg)}}
+@keyframes rattleBig{0%{transform:translateY(-6px) rotate(-6deg)}50%{transform:translateY(-9px) rotate(5deg)}100%{transform:translateY(-6px) rotate(-6deg)}}
+#pot .bub{transform-box:fill-box;transform-origin:50% 50%;animation:bub 1.4s ease-out infinite}
+#pot .b2{animation-delay:.5s}#pot .b3{animation-delay:.9s}#pot .b4{animation-delay:.25s}#pot .b5{animation-delay:.7s}#pot .b6{animation-delay:1.1s}
+#pot .m3 .bub{animation-duration:1s}#pot .m4 .bub{animation-duration:.7s}
+@keyframes bub{0%{transform:translateY(4px) scale(.3);opacity:0}25%{opacity:1;transform:translateY(0) scale(1)}100%{transform:translateY(-16px) scale(1.25);opacity:0}}
+#pot .steam path{animation:steam 1.8s ease-out infinite}#pot .steam path+path{animation-delay:.9s}
+@keyframes steam{0%{opacity:0;transform:translateY(6px)}30%{opacity:.8}100%{opacity:0;transform:translateY(-12px)}}
+#pot .sweat{animation:sweat 1.2s ease-in infinite}
+@keyframes sweat{0%{transform:translateY(0);opacity:1}80%{opacity:1}100%{transform:translateY(10px);opacity:0}}
+#pot .foam{transform-box:fill-box;transform-origin:50% 0;animation:drip 1.2s ease-in-out infinite alternate}
+@keyframes drip{to{transform:scaleY(1.35)}}
+#pot .zz text{animation:zz 3s ease-in-out infinite}#pot .zz text+text{animation-delay:1.5s}
+@keyframes zz{0%{opacity:0;transform:translate(0,4px)}40%{opacity:1}100%{opacity:0;transform:translate(6px,-10px)}}
+#potSay{position:absolute;right:100%;top:18px;margin-right:2px;width:max-content;max-width:190px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:14px;line-height:1.3;font-weight:500;box-shadow:0 4px 14px rgb(0 0 0/.2);opacity:0;transform:scale(.8);transform-origin:100% 50%;transition:opacity .2s,transform .2s;pointer-events:none}
+#potSay.on{opacity:1;transform:none}
 </style>
 </head>
 <body>
-<main id="main"><h1>Simmer</h1><p class="sub">Loading your tasks…</p></main>
+<main id="main"><h1 class="flame">Simmer</h1><p class="sub">Loading your tasks…</p></main>
 <button class="fab" id="fab">+ Add</button>
+<div id="pot" role="img" aria-label="Pot buddy"><div id="potSay" role="status"></div><svg viewBox="0 0 100 112" aria-hidden="true"><defs><linearGradient id="potG" x1="0" x2="1"><stop offset="0" stop-color="#c3ccd6"/><stop offset=".55" stop-color="#97a3b1"/><stop offset="1" stop-color="#66727f"/></linearGradient><clipPath id="potC"><path d="M14 44H86V76Q86 92 70 92H30Q14 92 14 76Z"/></clipPath></defs>
+<g id="potM" class="m0"><g class="bob">
+<g class="steam" fill="none" stroke="#dfe6ee" stroke-width="2.5" stroke-linecap="round"><path d="M38 18q-4-5 0-9t0-9"/><path d="M62 18q4-5 0-9t0-9"/></g>
+<path class="ink" d="M37 89V101M63 89V101" stroke-width="7"/><path d="M37 89V101M63 89V101" stroke="#a9b4c0" stroke-width="3" stroke-linecap="round"/><ellipse class="ink" cx="34" cy="103" rx="7" ry="4" fill="#6b7785"/><ellipse class="ink" cx="66" cy="103" rx="7" ry="4" fill="#6b7785"/>
+<path class="ink" d="M14 44H86V76Q86 92 70 92H30Q14 92 14 76Z" fill="url(#potG)"/>
+<rect class="flush" x="10" y="40" width="80" height="56" fill="#ef4444" clip-path="url(#potC)"/>
+<path d="M21 50V78" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+<g fill="#eef5fb" stroke="#1f2630" stroke-width="1.2"><circle class="bub b1" cx="21" cy="39" r="3"/><circle class="bub b2" cx="78" cy="39" r="3.2"/><circle class="bub b3" cx="29" cy="37" r="2.4"/><circle class="bub b4" cx="70" cy="37" r="2.2"/><circle class="bub b5" cx="50" cy="35" r="3.4"/><circle class="bub b6" cx="41" cy="36" r="2"/></g>
+<rect class="ink" x="10" y="40" width="80" height="8" rx="4" fill="#a9b4c0"/>
+<path class="foam ink" d="M11 44H89V48q-4 8-8 0q-6 10-12 0q-6 6-12 0q-6 12-12 0q-6 6-12 0q-6 9-12 0q-6 6-12 0Z" fill="#f4f8fb" stroke-width="1.6"/>
+<g class="lid"><path class="ink" d="M14 41Q50 16 86 41Z" fill="url(#potG)"/><rect class="ink" x="44" y="17" width="12" height="7" rx="3.5" fill="#3a4552"/></g>
+<g class="arm armL"><path class="ink" d="M15 60Q5 62 4 72" fill="none" stroke-width="6"/><path d="M15 60Q5 62 4 72" fill="none" stroke="#a9b4c0" stroke-width="2.6" stroke-linecap="round"/><circle class="ink" cx="4" cy="74" r="4.4" fill="#e9eef3" stroke-width="2"/></g><g class="arm armR"><path class="ink" d="M85 60Q95 62 96 72" fill="none" stroke-width="6"/><path d="M85 60Q95 62 96 72" fill="none" stroke="#a9b4c0" stroke-width="2.6" stroke-linecap="round"/><circle class="ink" cx="96" cy="74" r="4.4" fill="#e9eef3" stroke-width="2"/></g>
+<ellipse class="cheek" cx="29" cy="70" rx="5" ry="3" fill="#ff7a8a"/><ellipse class="cheek" cx="71" cy="70" rx="5" ry="3" fill="#ff7a8a"/>
+<g class="face" fill="none">
+<g class="f0"><path class="ink" d="M33 64Q38 57 43 64M57 64Q62 57 67 64" stroke-width="3"/><path class="ink" d="M41 71Q50 82 59 71Z" fill="#4a1f24"/></g>
+<g class="f1"><ellipse cx="38" cy="62" rx="3" ry="4" fill="#1f2630"/><ellipse cx="62" cy="62" rx="3" ry="4" fill="#1f2630"/><path class="ink" d="M43 72Q50 78 57 72"/></g>
+<g class="f2"><path class="ink" d="M33 55L42 52M58 52L67 55"/><ellipse cx="38" cy="62" rx="3" ry="4" fill="#1f2630"/><ellipse cx="62" cy="62" rx="3" ry="4" fill="#1f2630"/><path class="ink" d="M43 76Q46.5 73 50 75T57 74"/></g>
+<g class="f3"><path class="ink" d="M31 55L43 50M57 50L69 55"/><circle class="ink" cx="38" cy="62" r="5.5" fill="#fff" stroke-width="1.8"/><circle class="ink" cx="62" cy="62" r="5.5" fill="#fff" stroke-width="1.8"/><circle cx="38" cy="62" r="2" fill="#1f2630"/><circle cx="62" cy="62" r="2" fill="#1f2630"/><path class="ink" d="M41 77l3-3 3 3 3-3 3 3 3-3 3 3"/></g>
+<g class="f4"><path class="ink" d="M30 51L43 48M57 48L70 51"/><circle class="ink" cx="38" cy="61" r="6.5" fill="#fff" stroke-width="1.8"/><circle class="ink" cx="62" cy="61" r="6.5" fill="#fff" stroke-width="1.8"/><circle cx="38" cy="61" r="1.6" fill="#1f2630"/><circle cx="62" cy="61" r="1.6" fill="#1f2630"/><ellipse class="ink" cx="50" cy="79" rx="5.5" ry="6.5" fill="#4a1f24"/></g>
+<g class="fz"><path class="ink" d="M33 62Q38 66 43 62M57 62Q62 66 67 62"/><circle class="ink" cx="50" cy="75" r="2.4"/></g>
+</g>
+<path class="sweat ink" d="M82 46q5 7 0 9q-5-2 0-9Z" fill="#7cc4ff" stroke-width="1.4"/>
+<g class="zz" fill="#9fb3c8" font-family="Rubik,sans-serif" font-weight="700"><text x="74" y="22" font-size="13">z</text><text x="82" y="12" font-size="10">z</text></g>
+</g></g></svg></div>
 <nav class="bar" id="bar" aria-label="Sections"></nav>
 <div class="scrim" id="scrim"><form id="form"></form></div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Undo</button></div>
@@ -108,13 +202,20 @@ const AppP=native&&Cap.Plugins&&Cap.Plugins.App;
 function load(raw){try{const c=JSON.parse(raw||'{}');if(c&&c.tasks&&typeof c.tasks==='object'){tasks=c.tasks;cfg=c.cfg||{pausedAt:null};return true}}catch(e){}return false}
 try{tab=localStorage.getItem(TABK)||'home'}catch(e){}
 try{load(localStorage.getItem(LS))}catch(e){}
-const cache=()=>{const s=JSON.stringify({tasks,cfg});try{localStorage.setItem(LS,s)}catch(e){}if(Prefs)Prefs.set({key:LS,value:s}).catch(()=>{})};
+const cache=()=>{const s=JSON.stringify({tasks,cfg});try{localStorage.setItem(LS,s)}catch(e){}if(Prefs)Prefs.set({key:LS,value:s}).then(()=>typeof refreshWidget==='function'&&refreshWidget()).catch(()=>{});if(typeof scheduleAuto==='function')scheduleAuto()};
 
 /* ---------- time maths ---------- */
 const nowFor=t=>t.paused||cfg.pausedAt||Date.now();
 function dueAt(t){
-  if(t.freq==='daily')return t.last+DAY;
-  if(t.freq==='monthly')return t.last+30*DAY;
+  if(t.freq==='daily')return t.last+(t.every>1?t.every:1)*DAY;
+  if(t.freq==='monthly'){
+    const d=new Date(t.last),dim=(y,m)=>new Date(y,m+1,0).getDate();
+    if(!t.monthDay){const y=d.getFullYear(),m=d.getMonth()+1;return new Date(y,m,Math.min(d.getDate(),dim(y,m)),d.getHours(),d.getMinutes()).getTime()}
+    /* fixed day of the month: due at the end of the next such day after it was last done */
+    let y=d.getFullYear(),m=d.getMonth();
+    for(let i=0;i<3;i++){const day=Math.min(t.monthDay,dim(y,m)),end=new Date(y,m,day+1).getTime();if(end>t.last+DAY)return end;m++;if(m>11){m=0;y++}}
+    return t.last+30*DAY;
+  }
   if(t.weekday==null)return t.last+7*DAY;
   const d=new Date(t.last);let n=(t.weekday-d.getDay()+7)%7;if(!n)n=7;
   return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n+1).getTime();
@@ -124,28 +225,112 @@ function st(t){
   if(t.freq==='oneoff')return {el,r:0,over:false,lvl:-1,sec:'up'};
   const span=dueAt(t)-t.last,r=el/span,over=r>=1;
   const lvl=over?Math.min(3,Math.floor((now-dueAt(t))/KIND[t.freq].step)):-1;
+  const snz=!t.paused&&t.snooze&&t.snooze>now;
+  if(snz)return {el,r:Math.min(r,.99),over:false,lvl:-1,sec:'up',due:dueAt(t),now,snz:true};
   const sec=t.paused?'up':over?'over':r>=.5?'todo':'up';
   return {el,r,over,lvl,sec,due:dueAt(t),now};
 }
 function color(s,t){
   if(t.freq==='oneoff')return 'hsl(215 45% 48%)';
   if(t.paused)return 'hsl(220 10% 50%)';
+  if(s.snz)return 'hsl(230 35% 52%)';
   if(!s.over){const h=135-80*s.r;return `hsl(${h} 72% 42%)`}
   return ['hsl(46 95% 46%)','hsl(26 95% 50%)','hsl(4 82% 50%)','hsl(354 85% 38%)'][s.lvl];
 }
 const p2=n=>String(n).padStart(2,'0');
 function dhm(ms){const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return `${d}d ${p2(h)}h ${p2(m%60)}m`}
 function rel(ms){const h=ms/36e5;return h<1?Math.max(1,Math.round(ms/6e4))+' min':h<48?Math.round(h)+' h':Math.round(h/24)+' days'}
+/* how healthy a group of tasks is overall: 0 = all fresh, 1 = all due, 2 = all boiling over */
+function groupHeat(ts){
+  const live=ts.filter(t=>t.freq!=='oneoff'&&!t.paused);if(!live.length)return null;
+  return live.map(st).reduce((a,s)=>a+(s.over?1+(s.lvl+1)/4:Math.min(1,s.r)),0)/live.length;
+}
+const heatColor=u=>u==null?'':`hsl(${Math.max(0,135-67.5*u).toFixed(0)} 78% ${u<1.5?34:42}%)`;
 const list=f=>Object.values(tasks).filter(t=>!t.done&&(!f||t.freq===f));
 
+/* ---------- haptics ---------- */
+const Hap=native&&Cap.Plugins&&Cap.Plugins.Haptics;
+function buzz(kind){
+  if(cfg.buzz===false)return;
+  try{
+    if(Hap){kind==='done'?Hap.notification({type:'SUCCESS'}).catch(()=>{}):Hap.impact({style:'LIGHT'}).catch(()=>{});return}
+    if(navigator.vibrate)navigator.vibrate(kind==='done'?30:8);
+  }catch(_){}
+}
+
+/* ---------- done sound ---------- */
+const SOUNDS={pop:'Pop',ding:'Ding',bubble:'Bubbles',lid:'Pot lid clink',none:'No sound'};
+const SK='simmer.sound';let soundData=null,ac=null;
+try{soundData=localStorage.getItem(SK)}catch(_){}
+function unlockAudio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(_){}}
+function tone(f0,f1,t0,dur,type='sine',vol=.25){
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;
+  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02);
+}
+function playDone(test){
+  const k=cfg.sound||'pop';
+  try{
+    if(k==='none'){if(test)flash('No sound is picked.');return}
+    if(k==='custom'&&soundData){const a=new Audio(soundData);a.play().catch(()=>{});return}
+    unlockAudio();if(!ac)return;
+    if(k==='pop'){tone(380,1400,0,.09,'sine',.35);tone(900,500,.05,.12,'triangle',.12)}
+    if(k==='ding'){tone(1320,1310,0,.9,'sine',.25);tone(2640,2620,0,.5,'sine',.06)}
+    if(k==='bubble')[0,.08,.15,.24,.3].forEach((d,i)=>tone(300+i*90,900+i*150,d,.07,'sine',.22));
+    if(k==='lid'){tone(2100,2050,0,.5,'triangle',.18);tone(3150,3100,0,.35,'sine',.07);tone(2100,2050,.14,.4,'triangle',.1)}
+  }catch(_){}
+}
+function setSound(k){cfg={...cfg,sound:k};saveCfg();unlockAudio();playDone(true)}
+document.addEventListener('change',e=>{
+  if(e.target.id==='snd')setSound(e.target.value);
+  if(e.target.id==='sndFile'){
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    if(f.size>2*1024*1024){flash('That file is over 2 MB. Try a shorter clip.');return}
+    const rd=new FileReader();
+    rd.onload=()=>{
+      const url=rd.result,test=new Audio(url);
+      test.play().then(()=>{
+        soundData=url;try{localStorage.setItem(SK,url)}catch(_){flash('That sound is too big to save. Try a shorter clip.');return}
+        if(Prefs)Prefs.set({key:SK,value:url}).catch(()=>{});
+        cfg={...cfg,sound:'custom',soundName:f.name.replace(/\.[^.]+$/,'').slice(0,40)};saveCfg();flash('New done sound saved.');
+      }).catch(()=>flash('Your phone can\'t play that file. Try an MP3 or OGG.'));
+    };
+    rd.readAsDataURL(f);
+  }
+});
+if(Prefs&&!soundData)Prefs.get({key:SK}).then(r=>{if(r&&r.value){soundData=r.value;try{localStorage.setItem(SK,r.value)}catch(_){}}}).catch(()=>{});
+
+/* ---------- kitchen quips ---------- */
+const Q={
+  calm:["Everything's at a gentle simmer.","Low and slow. Nice work.","Not a bubble out of place.","Calm kitchen. Enjoy it.","All pots behaving."],
+  warm:["Something's starting to bubble.","Bit of steam coming off that one.","Keep an eye on the pot."],
+  hot:["Things are rolling to a boil.","The lid's starting to rattle.","It's getting steamy in here."],
+  boil:["Boiling over! Grab a pot holder.","Smoke alarm's warming up.","Pot's spitting everywhere!"],
+  done:["Heat turned down.","Back to a simmer.","Off the boil.","Stirred and settled.","Lid's back on."],
+  saved:["Saved it from boiling over!","Crisis averted. Wipe the stove.","Phew, caught it just in time."]
+};
+const EMPTY={
+  calmGroup:["All {g} tasks are simmering nicely.","Every {g} pot is on low. Lovely.","No {g} pots need stirring.","{G} burners are calm.","Nothing {g} is bubbling over."],
+  noOver:["Nothing boiling over.","No spills on this stove.","Not a single pot boiling over.","Zero smoke. Zero alarms.","The stove is spotless."],
+  noTodo:["Nothing bubbling yet.","No pots warming up.","All quiet on the back burner.","Nothing needs a stir yet.","Lids are staying put."],
+  noUp:["Nothing freshly off the heat.","No pots cooling down right now.","Nothing just finished. Go cook something.","The cooling rack is empty.","Nothing resting right now."]
+};
+/* a different line per section, steady through the day */
+function quip(kind,key,g=''){const a=EMPTY[kind],i=(pick(a.map((_,i)=>i),day()+kind)+Math.max(0,['daily','weekly','monthly'].indexOf(key)))%a.length;return a[i].replace('{g}',g).replace('{G}',g.charAt(0).toUpperCase()+g.slice(1))}
+const day=()=>new Date().toDateString();
+const pick=(a,seed=day())=>{let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))|0;return a[Math.abs(h)%a.length]};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+
 /* ---------- rendering ---------- */
-const CHK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function row(t){
   const k=KIND[t.freq]||KIND.daily;
-  return `<div class="row" data-id="${esc(t.id)}"><div class="pill" data-hold="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(t.name)}. Press and hold to complete, tap to edit"><div class="fill"></div><div class="hold"></div><span class="b">${k.b}</span><span class="nm">${esc(t.name)}</span><span class="tm"></span></div><button class="chk" data-hold="${esc(t.id)}" aria-label="Hold to complete ${esc(t.name)}">${CHK}</button></div>`;
+  return `<div class="row" data-id="${esc(t.id)}"><div class="pill" data-hold="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(t.name)}. Press and hold to complete, tap to edit"><div class="fill"></div><div class="hold"></div><span class="b${t.freq==='daily'&&t.every>1?' b2':''}">${t.freq==='daily'&&t.every>1?t.every+'D':k.b}</span><span class="nm"><i>${t.prio?'<span class="star" aria-label="Priority">🔥</span>':''}${esc(t.name)}</i></span>${t.when?`<span class="when" aria-label="${t.when==='am'?'Morning':'Night'}">${t.when==='am'?'☀️':'🌙'}</span>`:''}<span class="tm"></span></div></div>`;
 }
 const rows=(arr,empty)=>arr.length?`<div class="rows">${arr.map(row).join('')}</div>`:`<div class="empty">${empty}</div>`;
-const byUrg=(a,b)=>{const x=st(a),y=st(b);return (y.over-x.over)||(y.lvl-x.lvl)||(y.r-x.r)};
+const avail=t=>{const s=st(t);return s.sec==='over'||s.sec==='todo'};
+const hot=t=>!!t.prio&&avail(t);
+const byUrg=(a,b)=>{const x=st(a),y=st(b);return (hot(b)-hot(a))||(y.over-x.over)||(y.lvl-x.lvl)||(y.r-x.r)};
 function sections(){return Object.values(tasks).map(t=>t.id+st(t).sec+(t.done?1:0)).sort().join()+tab+(cfg.pausedAt?1:0)}
 
 function render(){
@@ -153,45 +338,63 @@ function render(){
   sig=sections();
   const all=list(),over=all.filter(t=>t.freq!=='oneoff'&&st(t).over).length;
   let h='';
-  const banner=cfg.pausedAt?`<div class="paused-banner"><span>Everything paused since ${new Date(cfg.pausedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span><button data-act="resumeAll">Resume</button></div>`:'';
+  const banner=cfg.pausedAt?`<div class="paused-banner"><span>Burners off since ${new Date(cfg.pausedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span><button data-act="resumeAll">Resume</button></div>`:'';
   if(tab==='home'){
-    const sub=all.length?(over?`<b>${over} overdue</b>. Hold a bar to mark it done.`:'Nothing overdue. Nice.'):'Add your first task with the + button.';
-    h=`<h1>Simmer</h1><p class="sub">${sub}</p>${banner}`;
+    const worst=Math.max(-1,...all.filter(t=>t.freq!=='oneoff').map(t=>st(t).over?st(t).lvl:-1));
+    const mood=worst>=3?'boil':worst>=1?'hot':'warm';
+    const sub=all.length?(over?`<b>${over} overdue</b>. ${pick(Q[mood],day()+mood)} Hold a bar to turn down the heat.`:pick(Q.calm)):'Nothing on the stove yet. Tap + Add to put something on.';
+    h=`<h1 class="flame">Simmer</h1><p class="tag">What's cooking today<span>${new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</span></p><p class="sub">${sub}</p>${banner}`;
     for(const f of ['daily','weekly','monthly']){
       const ts=list(f);if(!ts.length)continue;
       const top=ts.filter(t=>['over','todo'].includes(st(t).sec)).sort(byUrg).slice(0,3);
-      h+=`<h2>${KIND[f].l}<span class="n">${top.length} of ${ts.length} need you</span></h2>`+rows(top,`All ${KIND[f].l.toLowerCase()} tasks are healthy.`);
+      h+=`<h2><span style="color:${heatColor(groupHeat(ts))}">${KIND[f].l}</span><span class="n">${top.length} of ${ts.length} need you</span></h2>`+rows(top,quip('calmGroup',f,KIND[f].l.toLowerCase()));
     }
     const b=list('oneoff');
     if(b.length)h+=`<h2>Bulletin board<span class="n">${b.length}</span></h2>`+rows(b.sort((a,c)=>a.last-c.last).slice(0,3),'');
     if(!all.length)h+=`<div class="card"><h3>How it works</h3><p>Every task is a health bar. It starts full and green, drains as time passes, then turns yellow, orange and red the longer you leave it overdue. The clock on the right counts up since you last did it.</p><button class="btn" data-act="add">Add a task</button></div>`;
   }else if(KIND[tab]&&tab!=='oneoff'){
-    const ts=list(tab).sort(byUrg),g=s=>ts.filter(t=>st(t).sec===s);
-    h=`<h1>${KIND[tab].l}</h1><p class="sub">${ts.length} task${ts.length===1?'':'s'}</p>${banner}`;
-    h+=`<h2>Overdue<span class="n">${g('over').length}</span></h2>`+rows(g('over'),'Nothing overdue.');
-    h+=`<h2>To do<span class="n">${g('todo').length}</span></h2>`+rows(g('todo'),'Nothing past halfway yet.');
-    h+=`<h2>Upcoming<span class="n">${g('up').length}</span></h2>`+rows(g('up'),ts.length?'Nothing freshly done.':`No ${KIND[tab].l.toLowerCase()} tasks yet. Tap + Add.`);
+    const ts=list(tab).sort(byUrg),pr=ts.filter(hot),g=s=>ts.filter(t=>st(t).sec===s&&!hot(t));
+    h=`<h1 style="color:${heatColor(groupHeat(ts))}">${KIND[tab].l}</h1><p class="sub">${ts.length} task${ts.length===1?'':'s'}</p>${banner}`;
+    if(pr.length)h+=`<h2><span class="star">🔥</span>Priority<span class="n">${pr.length}</span></h2>`+rows(pr,'');
+    h+=`<h2>Overdue<span class="n">${g('over').length}</span></h2>`+rows(g('over'),quip('noOver',tab));
+    h+=`<h2>To do<span class="n">${g('todo').length}</span></h2>`+rows(g('todo'),quip('noTodo',tab));
+    h+=`<h2>Upcoming<span class="n">${g('up').length}</span></h2>`+rows(g('up'),ts.length?quip('noUp',tab):`No ${KIND[tab].l.toLowerCase()} pots on the stove yet. Tap + Add.`);
   }else if(tab==='oneoff'){
     const ts=list('oneoff').sort((a,b)=>a.last-b.last);
     const hist=Object.values(tasks).filter(t=>t.freq==='oneoff'&&t.done).sort((a,b)=>b.done-a.done);
     h=`<h1>Bulletin board</h1><p class="sub">One-off things to keep track of. The clock shows time since you added them.</p>`;
-    h+=rows(ts,'Nothing on the board. Tap + Add and pick One-off.');
+    h+=rows(ts,'Nothing pinned up. Tap + Add and pick One-off.');
     h+=`<h2>History<span class="n">${hist.length}</span></h2>`;
     h+=hist.length?`<div class="hist">${hist.slice(0,50).map(t=>`<div><span>${esc(t.name)}</span><span>done ${new Date(t.done).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · took ${rel(t.done-t.last)}</span></div>`).join('')}</div>`:`<div class="empty">Finished one-offs land here.</div>`;
   }else{
     h=`<h1>Settings</h1><p class="sub">Everything is saved on this phone. No account, no internet needed.</p>`;
-    h+=`<div class="card"><h3>Pause everything</h3><p>Sick or on vacation? Freeze every clock. When you resume, they pick up where they stopped.</p>${cfg.pausedAt?`<p>Paused since ${new Date(cfg.pausedAt).toLocaleString()}.</p><button class="btn" data-act="resumeAll">Resume all clocks</button>`:`<button class="btn" data-act="pauseAll">Pause all clocks</button>`}</div>`;
+    h+=`<div class="card"><h3>Pause everything</h3><p>Sick or on vacation? Turn off all the burners and freeze every clock. When you resume, they pick up where they stopped.</p>${cfg.pausedAt?`<p>Paused since ${new Date(cfg.pausedAt).toLocaleString()}.</p><button class="btn" data-act="resumeAll">Resume all clocks</button>`:`<button class="btn" data-act="pauseAll">Pause all clocks</button>`}</div>`;
     h+=`<div class="card"><h3>Reset all clocks</h3><p>Start every daily, weekly and monthly task fresh from now, without counting it as done. Use this after a long break.</p>${confirmReset?`<div class="btns"><button class="btn warn" data-act="resetAll">Yes, reset all</button><button class="btn ghost" data-act="noReset">Cancel</button></div>`:`<button class="btn ghost" data-act="askReset">Reset all clocks</button>`}</div>`;
-    h+=`<div class="card"><h3>Back up your tasks</h3><p>Uninstalling the app deletes your tasks. Copy a backup first and keep it somewhere safe, like a note or an email to yourself. To restore, paste it here and tap Restore.</p>${backup===null?`<div class="btns"><button class="btn ghost" data-act="exportB">Copy backup</button><button class="btn ghost" data-act="importB">Restore a backup</button></div>`:`<textarea id="bk" spellcheck="false" placeholder="Paste your backup here">${esc(backup)}</textarea><div class="btns">${backup?'':'<button class="btn" data-act="restoreB">Restore</button>'}<button class="btn ghost" data-act="closeB">Done</button></div>`}</div>`;
-    h+=`<div class="card"><h3>How the colours work</h3><div class="legend">${[0,.25,.5,.75].map(r=>`<span style="background:hsl(${135-80*r} 72% 42%)"></span>`).join('')}<span style="background:hsl(46 95% 46%)"></span><span style="background:hsl(26 95% 50%)"></span><span style="background:hsl(4 82% 50%)"></span><span style="background:hsl(354 85% 38%)"></span></div><div class="lgl"><span>Just done</span><span>Due</span><span>Ignored</span></div><p style="margin-top:10px">Bars drain from green toward yellow until due. Once overdue they step to orange and red: a daily task every day, a weekly task every two days, a monthly task every week.</p></div>`;
+    h+=`<div class="card"><div class="sw"><h3>Vibration</h3><button class="btn ${cfg.buzz===false?'':'ghost'}" style="width:auto;padding:0 16px" data-act="buzzToggle">${cfg.buzz===false?'Turn on':'Turn off'}</button></div><p>${cfg.buzz===false?'Off. No buzzing.':'On. A small buzz when you switch pages and when a task pops.'}</p></div>`;
+    h+=`<div class="card"><div class="sw"><h3>Pot buddy</h3><button class="btn ${cfg.pot===false?'':'ghost'}" style="width:auto;padding:0 16px" data-act="potToggle">${cfg.pot===false?'Show him':'Hide him'}</button></div><p>The little pot in the top corner. He's calm when a page is all done, and gets more stressed and bubbly the more it's left undone. Tap him to hear how he's doing.</p></div>`;
+    h+=`<div class="card"><h3>Done sound</h3><p>Plays when you finish a task.</p><select class="inp" id="snd">${Object.entries(SOUNDS).map(([k,v])=>`<option value="${k}" ${(cfg.sound||'pop')===k?'selected':''}>${v}</option>`).join('')}${soundData?`<option value="custom" ${cfg.sound==='custom'?'selected':''}>Your sound: ${esc(cfg.soundName||'uploaded')}</option>`:''}</select><div class="btns"><button class="btn ghost" data-act="testSnd">Play it</button><button class="btn ghost" data-act="pickSnd">Upload a sound</button></div><p style="margin-top:8px">Upload an MP3, OGG or other sound file from your phone, up to 2 MB. Short clips work best.</p><input type="file" id="sndFile" accept="audio/*,.mp3,.ogg,.wav,.m4a" hidden></div>`;
+    h+=`<div class="card"><h3>Automatic backup</h3><p>${FS?`Simmer saves a backup file to your phone's <b>Documents/Simmer</b> folder every time your tasks change. It stays there even if you uninstall the app. ${cfg.lastAuto?`Last saved ${new Date(cfg.lastAuto).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:'Nothing saved yet.'}`:'Only in the Android app.'}</p><div class="btns">${FS?'<button class="btn ghost" data-act="autoNow">Save backup now</button>':''}<button class="btn ghost" data-act="pickRestore">Restore from a file</button></div><input type="file" id="restoreFile" accept=".json,application/json,text/plain" hidden><p style="margin-top:8px">To restore on a new or reset phone: install Simmer, tap Restore from a file, and open <b>simmer-backup.json</b> from Documents/Simmer.</p></div>`;
+    h+=`<div class="card"><h3>Copy and paste backup</h3><p>Uninstalling the app deletes your tasks. Copy a backup first and keep it somewhere safe, like a note or an email to yourself. To restore, paste it here and tap Restore.</p>${backup===null?`<div class="btns"><button class="btn ghost" data-act="exportB">Copy backup</button><button class="btn ghost" data-act="importB">Restore a backup</button></div>`:`<textarea id="bk" spellcheck="false" placeholder="Paste your backup here">${esc(backup)}</textarea><div class="btns">${backup?'':'<button class="btn" data-act="restoreB">Restore</button>'}<button class="btn ghost" data-act="closeB">Done</button></div>`}</div>`;
+    h+=`<div class="card"><h3>Close Simmer completely</h3><p>Fully shuts the app down, not just to the background, and takes it off your recent apps. Your tasks are saved first.</p><button class="btn ghost" data-act="quitApp">Close Simmer</button></div>`;
+    h+=`<div class="card"><h3>About</h3><p>Simmer version <b id="ver">${esc(appVer||'…')}</b></p></div>`;
+    h+=`<div class="card"><h3>How the colours work</h3><div class="legend">${[0,.25,.5,.75].map(r=>`<span style="background:hsl(${135-80*r} 72% 42%)"></span>`).join('')}<span style="background:hsl(46 95% 46%)"></span><span style="background:hsl(26 95% 50%)"></span><span style="background:hsl(4 82% 50%)"></span><span style="background:hsl(354 85% 38%)"></span></div><div class="lgl"><span>Simmering</span><span>Bubbling</span><span>Boiling over</span></div><p style="margin-top:10px">Bars drain from green toward yellow until due. Once overdue they step to orange and red: a daily task every day, a weekly task every two days, a monthly task every week.</p></div>`;
   }
   $('main').innerHTML=h+'<p class="note" id="note"></p>';
-  nav();tick();
+  nav();tick();marquee();
 }
+/* names too long for their bar scroll across and back */
+function marquee(){
+  for(const n of document.querySelectorAll('.nm')){
+    const i=n.firstElementChild;n.classList.remove('mq');
+    const d=i.scrollWidth-n.clientWidth;
+    if(d>2){n.style.setProperty('--mqd',-(d+8)+'px');n.style.setProperty('--mqt',(5+d/25).toFixed(1)+'s');n.classList.add('mq')}
+  }
+}
+addEventListener('resize',marquee);if(document.fonts)document.fonts.ready.then(marquee);
 function nav(){
   const ic={home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
   const cnt=f=>list(f).filter(t=>st(t).over).length;
-  const items=[['home',ic.home,'Home'],['daily','<b>D</b>','Daily',cnt('daily')],['weekly','<b>W</b>','Weekly',cnt('weekly')],['monthly','<b>M</b>','Monthly',cnt('monthly')],['oneoff','<b>B</b>','Board'],['prefs',ic.gear,'Settings']];
+  const items=[['home',ic.home,'Home'],...['daily','weekly','monthly'].map(f=>[f,`<b style="color:${heatColor(groupHeat(list(f)))}">${KIND[f].b}</b>`,KIND[f].l,cnt(f)]),['oneoff','<b>B</b>','Board'],['prefs',ic.gear,'Settings']];
   $('bar').innerHTML=items.map(([k,i,l,n])=>`<button data-tab="${k}" ${tab===k?'aria-current="page"':''}>${i}<span>${l}</span>${n?`<i>${n}</i>`:''}</button>`).join('');
 }
 function tick(){
@@ -201,12 +404,75 @@ function tick(){
     const s=st(t),f=p.querySelector('.fill');
     f.style.width=t.freq==='oneoff'||s.over?'100%':Math.max(4,(1-s.r)*100)+'%';
     f.style.backgroundColor=color(s,t);
-    p.className='pill'+(s.over?' over l'+s.lvl:'')+(t.paused?' paused':'');
+    p.className='pill'+(s.over?' over l'+s.lvl:'')+(t.paused?' paused':'')+(s.snz?' snz':'')+(hot(t)?' fire':'');
     p.querySelector('.tm').textContent=dhm(s.el);
   }
+  pot();
 }
 setInterval(tick,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+
+/* ---------- pot buddy (mascot experiment) ----------
+   Sits top right and hops along when you change pages. The more of the page's
+   list is due or overdue, the more stressed he gets and the more he bubbles. */
+const POT_SAY={
+  m0:["All done here. I'm just chilling.","Not a single bubble. Bliss.","Cool as a cucumber soup.","Look at us. Totally on top of it."],
+  m1:["Just a gentle simmer.","Warm and cozy over here.","Everything's under control. Mostly."],
+  m2:["Getting a little toasty in here…","Something's starting to bubble.","Could you give me a stir soon?"],
+  m3:["Hot hot hot! Help me out?","I'm sweating here. Hold a bar?","My lid won't stay down!"],
+  m4:["I'M BOILING OVER!","Turn down the heat, please!!","Everything is on fire and so am I!"],
+  sl:["Zzz… burners are off.","Shh, I'm on vacation."]
+};
+/* how much one task is weighing on him: 0 = fine, 1 = boiling over (guessed numbers) */
+function potWeight(t){
+  const s=st(t);
+  if(t.freq==='oneoff'){const d=s.el/DAY;return d<3?0:Math.min(1,(d-3)/18)}
+  if(t.paused)return null;
+  if(s.sec==='up')return 0;
+  if(s.sec==='todo')return .15+.35*Math.min(1,(s.r-.5)/.5);
+  return .65+.35*Math.min(3,s.lvl)/3;
+}
+function potMood(){
+  if(cfg.pausedAt)return 'sl';
+  const ts=KIND[tab]&&tab!=='oneoff'?list(tab):tab==='oneoff'?list('oneoff'):list();
+  const w=ts.map(potWeight).filter(x=>x!=null);if(!w.length)return 'm0';
+  const v=.6*w.reduce((a,b)=>a+b,0)/w.length+.4*Math.max(...w);
+  return v<.08?'m0':v<.25?'m1':v<.45?'m2':v<.7?'m3':'m4';
+}
+const POT_NAME={m0:'happy',m1:'content',m2:'a bit worried',m3:'stressed',m4:'boiling over',sl:'asleep'};
+let potLast=null,potT=null;
+function pot(){
+  const el=$('pot');if(!el)return;
+  el.hidden=cfg.pot===false;if(el.hidden)return;
+  const m=potMood();if(m===potLast)return;
+  const was=potLast;potLast=m;
+  $('potM').setAttribute('class',m);el.setAttribute('aria-label','Pot buddy, '+POT_NAME[m]);
+  /* cheers when things calm down on the same page */
+  if(was&&!potHopping&&!reduceMotion&&el.animate&&m<was&&m!=='sl')
+    el.animate([{transform:'none'},{transform:'translateY(-18px) scale(1.05)'},{transform:'scale(1.1,.9)'},{transform:'none'}],{duration:600,easing:'ease-out'});
+}
+let potHopping=false;
+function potHop(dir){
+  const el=$('pot');if(!el||el.hidden||reduceMotion||!el.animate)return;
+  $('potSay').classList.remove('on');
+  potHopping=true;el.getAnimations().forEach(a=>a.cancel());
+  el.animate([
+    {transform:'none'},
+    {transform:'scale(1.12,.86)',offset:.14},
+    {transform:`translate(${-14*dir}px,-46px) rotate(${-14*dir}deg) scale(.95,1.08)`,offset:.42},
+    {transform:`translate(${4*dir}px,-30px) rotate(${8*dir}deg)`,offset:.62},
+    {transform:'scale(1.16,.84)',offset:.8},
+    {transform:'scale(.97,1.04)',offset:.9},
+    {transform:'none'}
+  ],{duration:620,easing:'ease-in-out'}).finished.then(()=>{potHopping=false},()=>{potHopping=false});
+}
+$('pot').addEventListener('click',()=>{
+  const s=$('potSay'),m=potLast||potMood();
+  const ts=KIND[tab]&&tab!=='oneoff'?list(tab):list().filter(t=>t.freq!=='oneoff'),o=ts.filter(t=>st(t).over).length;
+  s.textContent=rnd(POT_SAY[m])+(o&&m!=='sl'?` (${o} overdue${tab==='home'||tab==='prefs'?'':' here'})`:'');
+  s.classList.add('on');buzz('page');clearTimeout(potT);potT=setTimeout(()=>s.classList.remove('on'),3200);
+  if(!reduceMotion&&$('pot').animate&&!potHopping)$('pot').animate([{transform:'none'},{transform:'rotate(-8deg)'},{transform:'rotate(8deg)'},{transform:'none'}],{duration:400});
+});
 
 /* ---------- saving ---------- */
 function save(t){tasks[t.id]=t;cache();render()}
@@ -217,30 +483,35 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 function complete(id,el){
   const t=tasks[id];if(!t)return;const prev={...t};
-  burst(el);
-  if(t.freq==='oneoff'){save({...t,done:Date.now()});flash(`${t.name} cleared from the board`,()=>save(prev));return}
-  save({...t,last:Date.now(),paused:null,count:(t.count||0)+1});
-  flash(`${t.name} done. Clock restarted.`,()=>save(prev));
+  burst(el);playDone();
+  if(t.freq==='oneoff'){save({...t,done:Date.now()});flash(`${t.name} is off the board. One less pot on the stove.`,()=>save(prev));return}
+  const s0=st(t),n=Date.now(),streak=s0.over?0:(t.streak||0)+1;
+  save({...t,last:n,paused:null,snooze:null,count:(t.count||0)+1,streak,best:Math.max(t.best||0,streak),hist:[n,...(t.hist||[])].slice(0,60)});
+  flash(`${t.name} done. ${streak>=2?`${streak} in a row on time! `:''}${rnd(s0.over&&s0.lvl>=2?Q.saved:Q.done)}`,()=>save(prev));
 }
 
 /* ---------- press and hold ---------- */
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function startHold(e){
   const tgt=e.target.closest('[data-hold]');if(!tgt||e.button>0)return;
-  const id=tgt.dataset.hold,r=tgt.closest('.row'),pill=r.querySelector('.pill'),bar=pill.querySelector('.hold'),chk=r.querySelector('.chk');
-  holding={id,pill,bar,chk,x:e.clientX,y:e.clientY,t0:performance.now(),isPill:tgt===pill,done:false};
-  chk.classList.add('holding');
+  const id=tgt.dataset.hold,pill=tgt,bar=pill.querySelector('.hold');
+  holding={id,pill,bar,x:e.clientX,y:e.clientY,t0:performance.now(),done:false};
+  unlockAudio();
   const step=()=>{if(!holding||holding.id!==id)return;const k=Math.min(1,(performance.now()-holding.t0)/HOLD_MS);
     bar.style.width=(k>.12?k*100:0)+'%';
-    if(k>=1){holding.done=true;if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){};const h=holding;endHold();complete(id,h.pill);return}
+    /* jitter that builds up until the pop */
+    if(k>.12&&!reduceMotion){const a=Math.pow((k-.12)/.88,1.6),r=()=>Math.random()*2-1;
+      pill.style.transform=`translate(${(r()*3.2*a).toFixed(2)}px,${(r()*1.6*a).toFixed(2)}px) rotate(${(r()*1.1*a).toFixed(2)}deg) scale(${(1+.025*a).toFixed(3)})`}
+    if(k>=1){holding.done=true;buzz('done');const h=holding;endHold();complete(id,h.pill);return}
     requestAnimationFrame(step)};
   requestAnimationFrame(step);
 }
 function endHold(e){
   if(!holding)return;const h=holding;holding=null;
-  h.bar.style.width='0';h.chk.classList.remove('holding');
+  h.bar.style.width='0';h.pill.style.transform='';
   if(e&&e.type==='pointerup'&&!h.done){
     const quick=performance.now()-h.t0<300;
-    if(quick&&h.isPill)openForm(h.id);else if(quick)flash('Press and hold to complete');
+    if(quick)openForm(h.id);
   }
   if(sections()!==sig)render();
 }
@@ -276,8 +547,9 @@ function frame(){
 
 /* ---------- add / edit sheet ---------- */
 const toLocal=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`};
+let formAt=0;
 function openForm(id){
-  editing=id||null;const t=id&&tasks[id];
+  formAt=performance.now();editing=id||null;const t=id&&tasks[id];
   draft=t?{...t}:{name:'',freq:KIND[tab]?tab:'daily',weekday:null,last:Date.now()};
   drawForm();$('scrim').classList.add('on');if(!t)setTimeout(()=>$('fName')&&$('fName').focus(),60);
 }
@@ -286,56 +558,151 @@ function drawForm(){
   $('form').innerHTML=`<h3>${t?'Edit task':'New task'}</h3>
   <label>Task<input id="fName" maxlength="60" autocomplete="off" placeholder="e.g. Brush teeth" value="${esc(d.name)}" required></label>
   <div><div class="cap">Type</div><div class="seg">${Object.entries(KIND).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${d.freq===k}">${v.l}</button>`).join('')}</div></div>
+  ${d.freq==='daily'?(()=>{const ev=d.every>1?d.every:1,mode=d.custom||ev>2?'c':String(ev);return `<div><div class="cap">Repeat</div><div class="seg">${[['1','Every day'],['2','Every other day'],['c','Custom']].map(([v,l])=>`<button type="button" data-ev="${v}" aria-pressed="${mode===v}">${l}</button>`).join('')}</div>${mode==='c'?`<label style="margin-top:8px">Every how many days?<select class="inp" id="fEvery">${Array.from({length:29},(_,i)=>i+2).map(n=>`<option value="${n}" ${ev===n?'selected':''}>Every ${n} days</option>`).join('')}</select></label>`:''}</div>`})():''}
+  ${d.freq==='monthly'?`<label>Due on<select class="inp" id="fMday"><option value="">Same date a month after it's done</option>${Array.from({length:31},(_,i)=>i+1).map(n=>`<option value="${n}" ${d.monthDay===n?'selected':''}>The ${n}${n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th'} of every month</option>`).join('')}</select></label>`:''}
   ${d.freq==='weekly'?`<div><div class="cap">Due on</div><div class="seg">${[['','Any']].concat(WD.map((w,i)=>[i,w])).map(([v,l])=>`<button type="button" data-wd="${v}" aria-pressed="${String(d.weekday??'')===String(v)}">${l}</button>`).join('')}</div></div>`:''}
+  ${d.freq!=='oneoff'?`<div><div class="cap">Priority</div><div class="seg"><button type="button" data-pr="0" aria-pressed="${!d.prio}">Normal</button><button type="button" data-pr="1" aria-pressed="${!!d.prio}">🔥 Priority</button></div></div>
+  <div><div class="cap">Time of day</div><div class="seg">${[['','Any time'],['am','☀️ Morning'],['pm','🌙 Night']].map(([v,l])=>`<button type="button" data-wh="${v}" aria-pressed="${(d.when||'')===v}">${l}</button>`).join('')}</div></div>`:''}
   <label>${d.freq==='oneoff'?'Added':'Last done'}<input id="fLast" type="datetime-local" value="${toLocal(d.last)}"></label>
   <div class="two"><button type="button" class="btn ghost" data-act="cancel">Cancel</button><button type="submit" class="btn">Save</button></div>
+  ${t&&!t.done&&t.freq!=='oneoff'?histHtml(t):''}
+  ${t&&!t.done&&t.freq!=='oneoff'&&!t.paused?`<button type="button" class="btn ghost" data-act="snooze">${t.snooze&&t.snooze>Date.now()?`Snoozed until ${new Date(t.snooze).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'})}. Wake it up`:'Snooze for a day'}</button>`:''}
   ${t&&!t.done?`<div class="two">${t.freq!=='oneoff'?`<button type="button" class="btn ghost" data-act="pause">${t.paused?'Resume clock':'Pause clock'}</button><button type="button" class="btn ghost" data-act="reset">Reset clock</button>`:''}<button type="button" class="btn ghost" data-act="del" style="color:#e5484d">Delete</button></div>`:''}`;
+}
+function histHtml(t){
+  const h=t.hist||[],fmt=ms=>new Date(ms).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  let gap='';if(h.length>=2){const avg=(h[0]-h[h.length-1])/(h.length-1)/DAY;gap=` · usually every ${avg<1.5?Math.max(1,Math.round(avg*24))+' h':Math.round(avg)+' days'}`.replace('every 1 days','every day')}
+  return `<div class="hist-box"><div class="cap">History</div><p><b>${t.count||0}</b> time${t.count===1?'':'s'} done${gap}<br>Streak: <b>${t.streak||0}</b> on time in a row${t.best?` (best ${t.best})`:''}</p>${h.length?`<div class="dates">${h.slice(0,6).map(fmt).join(' · ')}</div>`:''}</div>`;
 }
 const formOpen=()=>$('scrim').classList.contains('on');
 const closeForm=()=>{$('scrim').classList.remove('on');editing=null};
 $('form').addEventListener('click',e=>{
-  const k=e.target.closest('[data-k]'),w=e.target.closest('[data-wd]'),a=e.target.closest('[data-act]');
-  if(k||w){draft.name=$('fName').value;const l=new Date($('fLast').value).getTime();if(isFinite(l))draft.last=l;
-    if(k)draft.freq=k.dataset.k;if(w)draft.weekday=w.dataset.wd===''?null:+w.dataset.wd;drawForm()}
+  const k=e.target.closest('[data-k]'),w=e.target.closest('[data-wd]'),ev=e.target.closest('[data-ev]'),pr=e.target.closest('[data-pr]'),wh=e.target.closest('[data-wh]'),a=e.target.closest('[data-act]');
+  if(k||w||ev||pr||wh){keepDraft();if(pr)draft.prio=pr.dataset.pr==='1';if(wh)draft.when=wh.dataset.wh||null;
+    if(k)draft.freq=k.dataset.k;if(w)draft.weekday=w.dataset.wd===''?null:+w.dataset.wd;
+    if(ev){if(ev.dataset.ev==='c'){draft.custom=true;if(!(draft.every>2))draft.every=3}else{draft.custom=false;draft.every=+ev.dataset.ev}}
+    drawForm()}
   if(!a)return;const t=tasks[editing],act=a.dataset.act;
   if(act==='cancel')closeForm();
-  if(act==='del'){const prev={...t};remove(t.id);closeForm();flash(`Deleted ${t.name}`,()=>save(prev))}
+  if(act==='del'){const prev={...t};remove(t.id);closeForm();flash(`Took ${t.name} off the stove`,()=>save(prev))}
   if(act==='reset'){const prev={...t};save({...t,last:Date.now(),paused:null});closeForm();flash(`${t.name} clock reset`,()=>save(prev))}
+  if(act==='snooze'){const prev={...t},on=t.snooze&&t.snooze>Date.now();save({...t,snooze:on?null:Date.now()+DAY});closeForm();flash(on?`${t.name} is back on the heat`:`${t.name} snoozed for a day. Zzz.`,()=>save(prev))}
   if(act==='pause'){const n=Date.now();save(t.paused?{...t,last:t.last+(n-t.paused),paused:null}:{...t,paused:n});closeForm()}
 });
+function keepDraft(){
+  draft.name=$('fName').value;const l=new Date($('fLast').value).getTime();if(isFinite(l))draft.last=l;
+  if($('fEvery'))draft.every=+$('fEvery').value;if($('fMday'))draft.monthDay=$('fMday').value?+$('fMday').value:null;
+}
+$('form').addEventListener('change',e=>{if(e.target.id==='fEvery'||e.target.id==='fMday')keepDraft()});
 $('form').addEventListener('submit',e=>{
   e.preventDefault();const name=$('fName').value.trim();if(!name)return;
   let last=new Date($('fLast').value).getTime();if(!isFinite(last)||last>Date.now())last=Date.now();
   const t=editing&&tasks[editing];
-  const wk=draft.freq==='weekly'?draft.weekday:null;
-  save(t?{...t,name,freq:draft.freq,weekday:wk,last}:{id:uid(),name,freq:draft.freq,weekday:wk,last,created:Date.now(),count:0,paused:null});
+  keepDraft();
+  const wk=draft.freq==='weekly'?draft.weekday:null,every=draft.freq==='daily'&&draft.every>1?draft.every:1,monthDay=draft.freq==='monthly'&&draft.monthDay||null;
+  const prio=draft.freq!=='oneoff'&&!!draft.prio,when=draft.freq!=='oneoff'&&draft.when||null;
+  save(t?{...t,name,freq:draft.freq,weekday:wk,every,monthDay,prio,when,last}:{id:uid(),name,freq:draft.freq,weekday:wk,every,monthDay,prio,when,last,created:Date.now(),count:0,paused:null});
   closeForm();
 });
-$('scrim').addEventListener('click',e=>{if(e.target===$('scrim'))closeForm()});
+/* the tap that opened the sheet also fires a click on the backdrop; ignore it */
+$('scrim').addEventListener('click',e=>{if(e.target===$('scrim')&&performance.now()-formAt>450)closeForm()});
 
 /* ---------- page actions ---------- */
-function goTab(t){tab=t;confirmReset=false;backup=null;try{localStorage.setItem(TABK,tab)}catch(_){}render();scrollTo(0,0)}
+/* swipe left/right on the page to move between tabs, in bottom-bar order */
+const TABS=['home','daily','weekly','monthly','oneoff','prefs'];
+let sw=null;
+document.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1||formOpen()||e.target.closest('input,textarea,#bar')){sw=null;return}
+  const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t0:performance.now()};
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;sw=null;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||formOpen())return;
+  const i=TABS.indexOf(tab),j=i+(dx<0?1:-1);if(i<0||j<0||j>=TABS.length)return;
+  goTab(TABS[j]);
+},{passive:true});
+function showTab(t){tab=t;confirmReset=false;backup=null;try{localStorage.setItem(TABK,tab)}catch(_){}render();scrollTo(0,0)}
+/* revolving door: the old page turns away on its centre line, the next one turns in from the other side */
+let door=0;
+function goTab(t){
+  const from=TABS.indexOf(tab),to=TABS.indexOf(t),m=$('main');
+  if(t!==tab&&(reduceMotion||!m.animate||from<0||to<0)){buzz('page');return showTab(t)}
+  if(t===tab)return showTab(t);
+  buzz('page');
+  const dir=to>from?1:-1,my=++door,P='perspective(1100px) ';
+  potHop(dir);
+  m.getAnimations().forEach(a=>a.cancel());
+  m.animate([{transform:P+'rotateY(0deg)',opacity:1},{transform:P+`rotateY(${-70*dir}deg)`,opacity:.15}],{duration:150,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'})
+   .finished.then(()=>{if(my!==door)return;showTab(t);m.getAnimations().forEach(a=>a.cancel());
+     m.animate([{transform:P+`rotateY(${70*dir}deg)`,opacity:.15},{transform:P+'rotateY(0deg)',opacity:1}],{duration:240,easing:'cubic-bezier(.15,.6,.3,1)'})}).catch(()=>{});
+}
 $('fab').addEventListener('click',()=>openForm());
 $('bar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)goTab(b.dataset.tab)});
 $('main').addEventListener('click',async e=>{
   const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
   if(act==='add')openForm();
-  if(act==='pauseAll'){cfg={...cfg,pausedAt:Date.now()};saveCfg();flash('All clocks paused')}
-  if(act==='resumeAll'){const dur=Date.now()-cfg.pausedAt;for(const t of Object.values(tasks))if(!t.paused&&!t.done&&t.freq!=='oneoff')tasks[t.id]={...t,last:t.last+dur};cfg={...cfg,pausedAt:null};saveCfg();flash('Clocks running again')}
+  if(act==='testSnd'){unlockAudio();playDone(true)}
+  if(act==='potToggle'){cfg={...cfg,pot:cfg.pot===false};saveCfg()}
+  if(act==='buzzToggle'){cfg={...cfg,buzz:cfg.buzz===false};saveCfg();buzz('page')}
+  if(act==='autoNow'){await autoBackup(true)}
+  if(act==='quitApp'){
+    const data=JSON.stringify({tasks,cfg});try{localStorage.setItem(LS,data)}catch(_){}
+    try{if(Prefs)await Prefs.set({key:LS,value:data})}catch(_){}
+    try{if(FS)await autoBackup(false)}catch(_){}
+    refreshWidget();
+    const Q=native&&Cap.Plugins&&Cap.Plugins.SimmerQuit;
+    if(Q&&Q.quit)Q.quit().catch(()=>AppP&&AppP.exitApp());else if(AppP)AppP.exitApp();else flash('Closing only works in the Android app.');
+  }
+  if(act==='pickRestore')$('restoreFile').click();
+  if(act==='pickSnd')$('sndFile').click();
+  if(act==='pauseAll'){cfg={...cfg,pausedAt:Date.now()};saveCfg();flash('Burners off. All clocks paused.')}
+  if(act==='resumeAll'){const dur=Date.now()-cfg.pausedAt;for(const t of Object.values(tasks))if(!t.paused&&!t.done&&t.freq!=='oneoff')tasks[t.id]={...t,last:t.last+dur};cfg={...cfg,pausedAt:null};saveCfg();flash('Burners back on. Clocks running again.')}
   if(act==='askReset'){confirmReset=true;render()}
   if(act==='noReset'){confirmReset=false;render()}
-  if(act==='resetAll'){const n=Date.now();for(const t of Object.values(tasks))if(!t.done&&t.freq!=='oneoff')tasks[t.id]={...t,last:n,paused:null};confirmReset=false;cache();render();flash('Every clock starts fresh')}
+  if(act==='resetAll'){const n=Date.now();for(const t of Object.values(tasks))if(!t.done&&t.freq!=='oneoff')tasks[t.id]={...t,last:n,paused:null};confirmReset=false;cache();render();flash('Fresh pots all round. Every clock starts over.')}
   if(act==='exportB'){backup=JSON.stringify({app:'taskclock',v:2,tasks,cfg});render();
     try{await navigator.clipboard.writeText(backup);flash('Backup copied. Paste it somewhere safe.')}catch(_){const b=$('bk');if(b){b.focus();b.select()}flash('Select the text below and copy it.')}}
   if(act==='importB'){backup='';render();const b=$('bk');if(b)b.focus()}
   if(act==='closeB'){backup=null;render()}
   if(act==='restoreB'){
-    const raw=($('bk')||{}).value||'';let c=null;try{c=JSON.parse(raw)}catch(_){}
-    if(!c||!c.tasks||typeof c.tasks!=='object'){flash('That does not look like a Simmer backup.');return}
-    const prev={tasks,cfg};tasks=c.tasks;cfg=c.cfg||{pausedAt:null};backup=null;cache();render();
-    flash(`Restored ${Object.keys(tasks).length} tasks`,()=>{tasks=prev.tasks;cfg=prev.cfg;cache();render()});
+    restoreFrom(($('bk')||{}).value||'');
   }
 });
+function restoreFrom(raw){
+  let c=null;try{c=JSON.parse(raw)}catch(_){}
+  if(!c||!c.tasks||typeof c.tasks!=='object'){flash('That doesn\'t look like a Simmer backup.');return}
+  const prev={tasks,cfg};tasks=c.tasks;cfg={...(c.cfg||{pausedAt:null}),sound:cfg.sound,soundName:cfg.soundName,buzz:cfg.buzz};backup=null;cache();render();
+  flash(`Restored ${Object.keys(tasks).length} tasks`,()=>{tasks=prev.tasks;cfg=prev.cfg;cache();render()});
+}
+document.addEventListener('change',e=>{
+  if(e.target.id!=='restoreFile')return;const f=e.target.files&&e.target.files[0];if(!f)return;
+  const rd=new FileReader();rd.onload=()=>restoreFrom(String(rd.result||''));rd.readAsText(f);
+});
+
+/* ---------- automatic backup file (Documents/Simmer/simmer-backup.json) ---------- */
+const FS=native&&Cap.Plugins&&Cap.Plugins.Filesystem;
+let autoT=null;
+function scheduleAuto(){clearTimeout(autoT);autoT=setTimeout(()=>autoBackup(false),3000)}
+async function autoBackup(loud){
+  if(!FS)return;
+  try{
+    if(loud&&FS.requestPermissions)await FS.requestPermissions().catch(()=>{});
+    const data=JSON.stringify({app:'taskclock',v:2,saved:new Date().toISOString(),tasks,cfg},null,1);
+    await FS.writeFile({path:'Simmer/simmer-backup.json',data,directory:'DOCUMENTS',encoding:'utf8',recursive:true});
+    cfg.lastAuto=Date.now();try{localStorage.setItem(LS,JSON.stringify({tasks,cfg}))}catch(_){}
+    if(Prefs)Prefs.set({key:LS,value:JSON.stringify({tasks,cfg})}).catch(()=>{});
+    if(loud){flash('Backup saved to Documents/Simmer.');render()}
+  }catch(e){if(loud)flash('Couldn\'t save the backup file. Use Copy backup below instead.')}
+}
+
+/* ---------- version ---------- */
+let appVer='';
+if(AppP&&AppP.getInfo)AppP.getInfo().then(i=>{appVer=`${i.version} (build ${i.build})`;const v=$('ver');if(v)v.textContent=appVer}).catch(()=>{});
+if(!native)appVer='web preview';
+/* ---------- home screen widget ---------- */
+const Wid=native&&Cap.Plugins&&Cap.Plugins.SimmerWidget;
+function refreshWidget(){if(Wid&&Wid.refresh)Wid.refresh().catch(()=>{})}
+
 $('tUndo').addEventListener('click',()=>{if(undo)undo();undo=null;$('toast').classList.remove('on')});
 
 /* ---------- Android back button ---------- */

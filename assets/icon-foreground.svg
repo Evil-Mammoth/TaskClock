@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="pot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f97316"/><stop offset=".55" stop-color="#e5482d"/><stop offset="1" stop-color="#b91c1c"/>
+    </linearGradient>
+    <linearGradient id="foam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6e9ee"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(512 500) scale(1.16) translate(-512 -500)">
+  <!-- steam -->
+  <g fill="none" stroke="#9aa3ad" stroke-width="22" stroke-linecap="round" opacity=".85">
+    <path d="M430 262c-22-24-22-46 0-70s22-46 0-70"/>
+    <path d="M594 262c-22-24-22-46 0-70s22-46 0-70"/>
+  </g>
+  <!-- handles -->
+  <rect x="250" y="400" width="80" height="44" rx="22" fill="#c2410c"/>
+  <rect x="694" y="400" width="80" height="44" rx="22" fill="#991b1b"/>
+  <!-- pot body -->
+  <path d="M300 372h424v262c0 56-45 100-100 100H400c-55 0-100-44-100-100z" fill="url(#pot)"/>
+  <!-- foam boiling over the rim, with drips -->
+  <path fill="url(#foam)" d="M282 380c0-40 30-64 62-58 8-38 52-54 84-34 22-34 74-38 100-8 28-26 78-20 96 14 34-16 76 4 80 42 34 0 56 28 52 58-2 18-22 26-40 22v52c0 20-30 20-30 0v-40h-60v20c0 18-28 18-28 0v-20H410v74c0 22-34 22-34 0v-74h-52v30c0 18-28 18-28 0v-34c-10-6-14-24-14-44z"/>
+  <g fill="#f4f6f8"><circle cx="362" cy="318" r="18"/><circle cx="520" cy="268" r="22"/><circle cx="650" cy="306" r="14"/></g>
+  <!-- clock face on the pot, hands shaped as a check mark -->
+  <circle cx="512" cy="578" r="118" fill="#15171b"/>
+  <circle cx="512" cy="578" r="118" fill="none" stroke="#fff" stroke-width="16"/>
+  <g fill="#fff"><circle cx="512" cy="482" r="9"/><circle cx="608" cy="578" r="9"/><circle cx="512" cy="674" r="9"/><circle cx="416" cy="578" r="9"/></g>
+  <path d="M452 580l44 46 84-104" fill="none" stroke="#4ade80" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- flame -->
+  <g transform="translate(512 790)">
+    <path d="M-60 0c0-30 22-44 22-70 18 14 26 30 26 46 8-14 8-28 4-44 30 18 48 44 48 68 0 22-26 34-50 34s-50-12-50-34z" fill="#3b82f6"/>
+    <path d="M-28 6c0-16 10-24 12-38 12 10 18 20 16 32 6-8 8-14 8-22 14 10 20 22 20 32 0 14-14 22-28 22s-28-10-28-26z" fill="#93c5fd"/>
+  </g>
+  </g>
+</svg>
