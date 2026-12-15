@@ -1,0 +1,32 @@
+name: Update release notes
+
+# When the patch notes in release-notes/ change, copy each vX.Y.Z.md file
+# onto the GitHub release with that tag. Does not rebuild the app.
+
+on:
+  push:
+    branches: [main, claude/project-thread-ypsp6v]
+    paths: ['release-notes/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Update each release's notes
+        run: |
+          for f in release-notes/v*.md; do
+            tag=$(basename "$f" .md)
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$f"
+              echo "Updated $tag"
+            else
+              echo "No release $tag yet, skipped"
+            fi
+          done
