@@ -8,7 +8,14 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        SimmerWidget.refresh(this);
     }
 }
