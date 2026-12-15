@@ -3,6 +3,5 @@
     <string name="app_name">Simmer</string>
     <string name="title_activity_main">Simmer</string>
     <string name="package_name">io.github.evilmammoth.taskclock</string>
-    <string name="widget_description">Your 3 hottest tasks, with how long since you did them</string>
     <string name="custom_url_scheme">io.github.evilmammoth.taskclock</string>
 </resources>
