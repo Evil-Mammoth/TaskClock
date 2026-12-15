@@ -143,6 +143,19 @@ function dhm(ms){const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%
 function rel(ms){const h=ms/36e5;return h<1?Math.max(1,Math.round(ms/6e4))+' min':h<48?Math.round(h)+' h':Math.round(h/24)+' days'}
 const list=f=>Object.values(tasks).filter(t=>!t.done&&(!f||t.freq===f));
 
+/* ---------- kitchen quips ---------- */
+const Q={
+  calm:["Everything's at a gentle simmer.","Low and slow. Nice work.","Not a bubble out of place.","Calm kitchen. Enjoy it.","All pots behaving."],
+  warm:["Something's starting to bubble.","Bit of steam coming off that one.","Keep an eye on the pot."],
+  hot:["Things are rolling to a boil.","The lid's starting to rattle.","It's getting steamy in here."],
+  boil:["Boiling over! Grab a pot holder.","Smoke alarm's warming up.","Pot's spitting everywhere!"],
+  done:["Heat turned down.","Back to a simmer.","Off the boil.","Stirred and settled.","Lid's back on."],
+  saved:["Saved it from boiling over!","Crisis averted. Wipe the stove.","Phew, caught it just in time."]
+};
+const day=()=>new Date().toDateString();
+const pick=(a,seed=day())=>{let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))|0;return a[Math.abs(h)%a.length]};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+
 /* ---------- rendering ---------- */
 const CHK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function row(t){
@@ -158,14 +171,16 @@ function render(){
   sig=sections();
   const all=list(),over=all.filter(t=>t.freq!=='oneoff'&&st(t).over).length;
   let h='';
-  const banner=cfg.pausedAt?`<div class="paused-banner"><span>Everything paused since ${new Date(cfg.pausedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span><button data-act="resumeAll">Resume</button></div>`:'';
+  const banner=cfg.pausedAt?`<div class="paused-banner"><span>Burners off since ${new Date(cfg.pausedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span><button data-act="resumeAll">Resume</button></div>`:'';
   if(tab==='home'){
-    const sub=all.length?(over?`<b>${over} overdue</b>. Hold a bar to mark it done.`:'Nothing overdue. Nice.'):'Add your first task with the + button.';
+    const worst=Math.max(-1,...all.filter(t=>t.freq!=='oneoff').map(t=>st(t).over?st(t).lvl:-1));
+    const mood=worst>=3?'boil':worst>=1?'hot':'warm';
+    const sub=all.length?(over?`<b>${over} overdue</b>. ${pick(Q[mood],day()+mood)} Hold a bar to turn down the heat.`:pick(Q.calm)):'Nothing on the stove yet. Tap + Add to put something on.';
     h=`<h1>Simmer</h1><p class="sub">${sub}</p>${banner}`;
     for(const f of ['daily','weekly','monthly']){
       const ts=list(f);if(!ts.length)continue;
       const top=ts.filter(t=>['over','todo'].includes(st(t).sec)).sort(byUrg).slice(0,3);
-      h+=`<h2>${KIND[f].l}<span class="n">${top.length} of ${ts.length} need you</span></h2>`+rows(top,`All ${KIND[f].l.toLowerCase()} tasks are healthy.`);
+      h+=`<h2>${KIND[f].l}<span class="n">${top.length} of ${ts.length} need you</span></h2>`+rows(top,`All ${KIND[f].l.toLowerCase()} tasks are simmering nicely.`);
     }
     const b=list('oneoff');
     if(b.length)h+=`<h2>Bulletin board<span class="n">${b.length}</span></h2>`+rows(b.sort((a,c)=>a.last-c.last).slice(0,3),'');
@@ -173,22 +188,22 @@ function render(){
   }else if(KIND[tab]&&tab!=='oneoff'){
     const ts=list(tab).sort(byUrg),g=s=>ts.filter(t=>st(t).sec===s);
     h=`<h1>${KIND[tab].l}</h1><p class="sub">${ts.length} task${ts.length===1?'':'s'}</p>${banner}`;
-    h+=`<h2>Overdue<span class="n">${g('over').length}</span></h2>`+rows(g('over'),'Nothing overdue.');
-    h+=`<h2>To do<span class="n">${g('todo').length}</span></h2>`+rows(g('todo'),'Nothing past halfway yet.');
-    h+=`<h2>Upcoming<span class="n">${g('up').length}</span></h2>`+rows(g('up'),ts.length?'Nothing freshly done.':`No ${KIND[tab].l.toLowerCase()} tasks yet. Tap + Add.`);
+    h+=`<h2>Overdue<span class="n">${g('over').length}</span></h2>`+rows(g('over'),'Nothing boiling over.');
+    h+=`<h2>To do<span class="n">${g('todo').length}</span></h2>`+rows(g('todo'),'Nothing bubbling yet.');
+    h+=`<h2>Upcoming<span class="n">${g('up').length}</span></h2>`+rows(g('up'),ts.length?'Nothing freshly off the heat.':`No ${KIND[tab].l.toLowerCase()} pots on the stove yet. Tap + Add.`);
   }else if(tab==='oneoff'){
     const ts=list('oneoff').sort((a,b)=>a.last-b.last);
     const hist=Object.values(tasks).filter(t=>t.freq==='oneoff'&&t.done).sort((a,b)=>b.done-a.done);
     h=`<h1>Bulletin board</h1><p class="sub">One-off things to keep track of. The clock shows time since you added them.</p>`;
-    h+=rows(ts,'Nothing on the board. Tap + Add and pick One-off.');
+    h+=rows(ts,'Nothing pinned up. Tap + Add and pick One-off.');
     h+=`<h2>History<span class="n">${hist.length}</span></h2>`;
     h+=hist.length?`<div class="hist">${hist.slice(0,50).map(t=>`<div><span>${esc(t.name)}</span><span>done ${new Date(t.done).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · took ${rel(t.done-t.last)}</span></div>`).join('')}</div>`:`<div class="empty">Finished one-offs land here.</div>`;
   }else{
     h=`<h1>Settings</h1><p class="sub">Everything is saved on this phone. No account, no internet needed.</p>`;
-    h+=`<div class="card"><h3>Pause everything</h3><p>Sick or on vacation? Freeze every clock. When you resume, they pick up where they stopped.</p>${cfg.pausedAt?`<p>Paused since ${new Date(cfg.pausedAt).toLocaleString()}.</p><button class="btn" data-act="resumeAll">Resume all clocks</button>`:`<button class="btn" data-act="pauseAll">Pause all clocks</button>`}</div>`;
+    h+=`<div class="card"><h3>Pause everything</h3><p>Sick or on vacation? Turn off all the burners and freeze every clock. When you resume, they pick up where they stopped.</p>${cfg.pausedAt?`<p>Paused since ${new Date(cfg.pausedAt).toLocaleString()}.</p><button class="btn" data-act="resumeAll">Resume all clocks</button>`:`<button class="btn" data-act="pauseAll">Pause all clocks</button>`}</div>`;
     h+=`<div class="card"><h3>Reset all clocks</h3><p>Start every daily, weekly and monthly task fresh from now, without counting it as done. Use this after a long break.</p>${confirmReset?`<div class="btns"><button class="btn warn" data-act="resetAll">Yes, reset all</button><button class="btn ghost" data-act="noReset">Cancel</button></div>`:`<button class="btn ghost" data-act="askReset">Reset all clocks</button>`}</div>`;
     h+=`<div class="card"><h3>Back up your tasks</h3><p>Uninstalling the app deletes your tasks. Copy a backup first and keep it somewhere safe, like a note or an email to yourself. To restore, paste it here and tap Restore.</p>${backup===null?`<div class="btns"><button class="btn ghost" data-act="exportB">Copy backup</button><button class="btn ghost" data-act="importB">Restore a backup</button></div>`:`<textarea id="bk" spellcheck="false" placeholder="Paste your backup here">${esc(backup)}</textarea><div class="btns">${backup?'':'<button class="btn" data-act="restoreB">Restore</button>'}<button class="btn ghost" data-act="closeB">Done</button></div>`}</div>`;
-    h+=`<div class="card"><h3>How the colours work</h3><div class="legend">${[0,.25,.5,.75].map(r=>`<span style="background:hsl(${135-80*r} 72% 42%)"></span>`).join('')}<span style="background:hsl(46 95% 46%)"></span><span style="background:hsl(26 95% 50%)"></span><span style="background:hsl(4 82% 50%)"></span><span style="background:hsl(354 85% 38%)"></span></div><div class="lgl"><span>Just done</span><span>Due</span><span>Ignored</span></div><p style="margin-top:10px">Bars drain from green toward yellow until due. Once overdue they step to orange and red: a daily task every day, a weekly task every two days, a monthly task every week.</p></div>`;
+    h+=`<div class="card"><h3>How the colours work</h3><div class="legend">${[0,.25,.5,.75].map(r=>`<span style="background:hsl(${135-80*r} 72% 42%)"></span>`).join('')}<span style="background:hsl(46 95% 46%)"></span><span style="background:hsl(26 95% 50%)"></span><span style="background:hsl(4 82% 50%)"></span><span style="background:hsl(354 85% 38%)"></span></div><div class="lgl"><span>Simmering</span><span>Bubbling</span><span>Boiling over</span></div><p style="margin-top:10px">Bars drain from green toward yellow until due. Once overdue they step to orange and red: a daily task every day, a weekly task every two days, a monthly task every week.</p></div>`;
   }
   $('main').innerHTML=h+'<p class="note" id="note"></p>';
   nav();tick();marquee();
@@ -232,9 +247,10 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function complete(id,el){
   const t=tasks[id];if(!t)return;const prev={...t};
   burst(el);
-  if(t.freq==='oneoff'){save({...t,done:Date.now()});flash(`${t.name} cleared from the board`,()=>save(prev));return}
+  if(t.freq==='oneoff'){save({...t,done:Date.now()});flash(`${t.name} is off the board. One less pot on the stove.`,()=>save(prev));return}
+  const s0=st(t);
   save({...t,last:Date.now(),paused:null,count:(t.count||0)+1});
-  flash(`${t.name} done. Clock restarted.`,()=>save(prev));
+  flash(`${t.name} done. ${rnd(s0.over&&s0.lvl>=2?Q.saved:Q.done)}`,()=>save(prev));
 }
 
 /* ---------- press and hold ---------- */
@@ -258,7 +274,7 @@ function endHold(e){
   h.bar.style.width='0';h.chk.classList.remove('holding');h.pill.style.transform='';
   if(e&&e.type==='pointerup'&&!h.done){
     const quick=performance.now()-h.t0<300;
-    if(quick&&h.isPill)openForm(h.id);else if(quick)flash('Press and hold to complete');
+    if(quick&&h.isPill)openForm(h.id);else if(quick)flash('Press and hold to take it off the heat');
   }
   if(sections()!==sig)render();
 }
@@ -318,7 +334,7 @@ $('form').addEventListener('click',e=>{
     if(k)draft.freq=k.dataset.k;if(w)draft.weekday=w.dataset.wd===''?null:+w.dataset.wd;drawForm()}
   if(!a)return;const t=tasks[editing],act=a.dataset.act;
   if(act==='cancel')closeForm();
-  if(act==='del'){const prev={...t};remove(t.id);closeForm();flash(`Deleted ${t.name}`,()=>save(prev))}
+  if(act==='del'){const prev={...t};remove(t.id);closeForm();flash(`Took ${t.name} off the stove`,()=>save(prev))}
   if(act==='reset'){const prev={...t};save({...t,last:Date.now(),paused:null});closeForm();flash(`${t.name} clock reset`,()=>save(prev))}
   if(act==='pause'){const n=Date.now();save(t.paused?{...t,last:t.last+(n-t.paused),paused:null}:{...t,paused:n});closeForm()}
 });
@@ -364,18 +380,18 @@ $('bar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(
 $('main').addEventListener('click',async e=>{
   const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
   if(act==='add')openForm();
-  if(act==='pauseAll'){cfg={...cfg,pausedAt:Date.now()};saveCfg();flash('All clocks paused')}
-  if(act==='resumeAll'){const dur=Date.now()-cfg.pausedAt;for(const t of Object.values(tasks))if(!t.paused&&!t.done&&t.freq!=='oneoff')tasks[t.id]={...t,last:t.last+dur};cfg={...cfg,pausedAt:null};saveCfg();flash('Clocks running again')}
+  if(act==='pauseAll'){cfg={...cfg,pausedAt:Date.now()};saveCfg();flash('Burners off. All clocks paused.')}
+  if(act==='resumeAll'){const dur=Date.now()-cfg.pausedAt;for(const t of Object.values(tasks))if(!t.paused&&!t.done&&t.freq!=='oneoff')tasks[t.id]={...t,last:t.last+dur};cfg={...cfg,pausedAt:null};saveCfg();flash('Burners back on. Clocks running again.')}
   if(act==='askReset'){confirmReset=true;render()}
   if(act==='noReset'){confirmReset=false;render()}
-  if(act==='resetAll'){const n=Date.now();for(const t of Object.values(tasks))if(!t.done&&t.freq!=='oneoff')tasks[t.id]={...t,last:n,paused:null};confirmReset=false;cache();render();flash('Every clock starts fresh')}
+  if(act==='resetAll'){const n=Date.now();for(const t of Object.values(tasks))if(!t.done&&t.freq!=='oneoff')tasks[t.id]={...t,last:n,paused:null};confirmReset=false;cache();render();flash('Fresh pots all round. Every clock starts over.')}
   if(act==='exportB'){backup=JSON.stringify({app:'taskclock',v:2,tasks,cfg});render();
     try{await navigator.clipboard.writeText(backup);flash('Backup copied. Paste it somewhere safe.')}catch(_){const b=$('bk');if(b){b.focus();b.select()}flash('Select the text below and copy it.')}}
   if(act==='importB'){backup='';render();const b=$('bk');if(b)b.focus()}
   if(act==='closeB'){backup=null;render()}
   if(act==='restoreB'){
     const raw=($('bk')||{}).value||'';let c=null;try{c=JSON.parse(raw)}catch(_){}
-    if(!c||!c.tasks||typeof c.tasks!=='object'){flash('That does not look like a Simmer backup.');return}
+    if(!c||!c.tasks||typeof c.tasks!=='object'){flash('That doesn\'t look like a Simmer backup.');return}
     const prev={tasks,cfg};tasks=c.tasks;cfg=c.cfg||{pausedAt:null};backup=null;cache();render();
     flash(`Restored ${Object.keys(tasks).length} tasks`,()=>{tasks=prev.tasks;cfg=prev.cfg;cache();render()});
   }
