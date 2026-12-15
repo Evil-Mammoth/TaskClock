@@ -1,12 +1,13 @@
 ## Simmer v2 test build
 
-### New since 2.0.13
-- **Boil-over alerts.** Your phone gets a notification when a task is due ("Dishes is starting to bubble"), then again at each step toward boiling over. Alerts that would land between 10 pm and 8 am wait until 8 am. Simmer asks to allow notifications the first time it opens. Turn them on or off in Settings.
-- **Done sound.** Pick the sound that plays when you finish a task in Settings: Pop, Ding, Bubbles, Pot lid clink or none. You can also **upload your own MP3 or OGG** (up to 2 MB).
-- **Full-width bars.** The round checkmark button is gone, so each task bar uses the whole width. Press and hold the bar to finish a task, tap it to edit.
-- **Small vibration** when you switch pages, and a firmer buzz when a task pops.
+### New since 2.0.15
+- **New app icon**: a pot boiling over, with a clock on the front whose hands make a check mark. Simmer's whole idea in one picture.
 
-### Still in v2 from 2.0.13
+### Also in v2
+- **Boil-over alerts**: a notification when a task is due, then again at each step toward boiling over. Night alerts wait until 8 am. Turn them on or off in Settings.
+- **Done sound**: pick Pop, Ding, Bubbles, Pot lid clink or none, or upload your own MP3 or OGG (up to 2 MB).
+- **Full-width bars** with no checkmark button. Hold the bar to finish, tap it to edit.
+- **Small vibration** when you switch pages, and a firmer buzz when a task pops.
 - Swipe left and right between pages, with a revolving-door page turn.
 - The bar shakes harder and harder while you hold it, until it pops.
 - Long task names scroll so you can read them.

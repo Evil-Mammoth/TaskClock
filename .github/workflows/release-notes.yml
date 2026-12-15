@@ -1,7 +1,7 @@
 name: Update release notes
 
 # When the patch notes in release-notes/ change, copy each vX.Y.Z.md file
-# onto the GitHub release with that tag. Does not rebuild the app.
+# onto the GitHub release with that tag (first line = release title). Does not rebuild the app.
 
 on:
   push:
@@ -24,7 +24,9 @@ jobs:
           for f in release-notes/v*.md; do
             tag=$(basename "$f" .md)
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-              gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$f"
+              title=$(head -n1 "$f" | sed 's/^#* *//')
+              tail -n +2 "$f" > /tmp/body.md
+              gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file /tmp/body.md
               echo "Updated $tag"
             else
               echo "No release $tag yet, skipped"
