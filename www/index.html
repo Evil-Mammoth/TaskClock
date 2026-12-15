@@ -41,6 +41,10 @@ h2 .n{color:var(--mute);font-weight:400}
 .b{flex:none;width:40px;height:40px;border-radius:50%;background:rgb(0 0 0/.35);display:grid;place-items:center;font-weight:700;font-size:16px;text-shadow:none}
 .nm{flex:1;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .star{margin-right:5px}
+/* priority: the D/W/M circle burns with the title's fire gradient and carries a little flame */
+.b.pf{position:relative;overflow:visible;background:linear-gradient(90deg,#b91c1c,#ef4444,#f97316,#fbbf24,#f97316,#ef4444,#b91c1c);background-size:200% 100%;animation:flame 2.4s linear infinite;box-shadow:0 0 0 2px rgb(255 255 255/.85);text-shadow:0 1px 2px rgb(0 0 0/.6)}
+.b.pf::after{content:"🔥";position:absolute;top:-9px;right:-7px;font-size:15px;line-height:1;text-shadow:none}
+@media (prefers-reduced-motion:reduce){.b.pf{animation:none}}
 .when{flex:none;font-size:15px;text-shadow:none}
 /* priority tasks that are due soon or overdue look like they're on fire */
 .pill.fire{overflow:visible;box-shadow:0 0 0 3px #ff7a18,0 0 14px 4px rgb(255 90 0/.55);animation:fire 1.1s ease-in-out infinite alternate}
@@ -325,7 +329,7 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 /* ---------- rendering ---------- */
 function row(t){
   const k=KIND[t.freq]||KIND.daily;
-  return `<div class="row" data-id="${esc(t.id)}"><div class="pill" data-hold="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(t.name)}. Press and hold to complete, tap to edit"><div class="fill"></div><div class="hold"></div><span class="b${t.freq==='daily'&&t.every>1?' b2':''}">${t.freq==='daily'&&t.every>1?t.every+'D':k.b}</span><span class="nm"><i>${t.prio?'<span class="star" aria-label="Priority">🔥</span>':''}${esc(t.name)}</i></span>${t.when?`<span class="when" aria-label="${t.when==='am'?'Morning':'Night'}">${t.when==='am'?'☀️':'🌙'}</span>`:''}<span class="tm"></span></div></div>`;
+  return `<div class="row" data-id="${esc(t.id)}"><div class="pill" data-hold="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(t.name)}. Press and hold to complete, tap to edit"><div class="fill"></div><div class="hold"></div><span class="b${t.freq==='daily'&&t.every>1?' b2':''}${t.prio?' pf':''}"${t.prio?' aria-label="Priority"':''}>${t.freq==='daily'&&t.every>1?t.every+'D':k.b}</span><span class="nm"><i>${esc(t.name)}</i></span>${t.when?`<span class="when" aria-label="${t.when==='am'?'Morning':'Night'}">${t.when==='am'?'☀️':'🌙'}</span>`:''}<span class="tm"></span></div></div>`;
 }
 const rows=(arr,empty)=>arr.length?`<div class="rows">${arr.map(row).join('')}</div>`:`<div class="empty">${empty}</div>`;
 const avail=t=>{const s=st(t);return s.sec==='over'||s.sec==='todo'};
