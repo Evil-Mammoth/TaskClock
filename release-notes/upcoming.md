@@ -1,11 +1,9 @@
-## Simmer v2
+## Simmer v3 (test build)
 
-**The stable version of Simmer v2.** Same as 2.0.36, which you've already tried.
+**A test build of Simmer v3.** It's still being cooked, so expect rough edges. Your stable v2 app stays on the Releases page.
 
-### New since 2.0.35
-- **Priority looks different.** The 🔥 moved off the task name and into the D/W/M circle on the left. That circle burns with the same moving fire gradient as the Simmer title, so priority tasks stand out without covering the main bar.
-
-Everything else from v2 is here too: the pot buddy, burning title, widget, streaks, snooze, done sounds, automatic backup and more. See the 2.0.35 release for the full list.
+### New in v3
+- (coming soon)
 
 ---
 **To install:** download **Simmer.apk** below on your Android phone, open it, and tap Install. Installing over an older version keeps your tasks. If the installer gets stuck on "Installing…", restart your phone and try again.
