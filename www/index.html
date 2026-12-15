@@ -226,6 +226,7 @@ function complete(id,el){
 }
 
 /* ---------- press and hold ---------- */
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function startHold(e){
   const tgt=e.target.closest('[data-hold]');if(!tgt||e.button>0)return;
   const id=tgt.dataset.hold,r=tgt.closest('.row'),pill=r.querySelector('.pill'),bar=pill.querySelector('.hold'),chk=r.querySelector('.chk');
@@ -233,13 +234,16 @@ function startHold(e){
   chk.classList.add('holding');
   const step=()=>{if(!holding||holding.id!==id)return;const k=Math.min(1,(performance.now()-holding.t0)/HOLD_MS);
     bar.style.width=(k>.12?k*100:0)+'%';
+    /* jitter that builds up until the pop */
+    if(k>.12&&!reduceMotion){const a=Math.pow((k-.12)/.88,1.6),r=()=>Math.random()*2-1;
+      pill.style.transform=`translate(${(r()*3.2*a).toFixed(2)}px,${(r()*1.6*a).toFixed(2)}px) rotate(${(r()*1.1*a).toFixed(2)}deg) scale(${(1+.025*a).toFixed(3)})`}
     if(k>=1){holding.done=true;if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){};const h=holding;endHold();complete(id,h.pill);return}
     requestAnimationFrame(step)};
   requestAnimationFrame(step);
 }
 function endHold(e){
   if(!holding)return;const h=holding;holding=null;
-  h.bar.style.width='0';h.chk.classList.remove('holding');
+  h.bar.style.width='0';h.chk.classList.remove('holding');h.pill.style.transform='';
   if(e&&e.type==='pointerup'&&!h.done){
     const quick=performance.now()-h.t0<300;
     if(quick&&h.isPill)openForm(h.id);else if(quick)flash('Press and hold to complete');
