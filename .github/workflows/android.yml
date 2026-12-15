@@ -70,4 +70,3 @@ jobs:
           make_latest: ${{ github.ref == 'refs/heads/main' }}
           files: Simmer.apk
           body_path: release-notes/upcoming.md
-
