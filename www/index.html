@@ -587,12 +587,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
    Sits top right and hops along when you change pages. The more of the page's
    list is due or overdue, the more stressed he gets and the more he bubbles. */
 const POT_SAY={
-  m0:["All done here. I'm just chilling.","Not a single bubble. Bliss.","Cool as a cucumber soup.","Look at us. Totally on top of it."],
-  m1:["Just a gentle simmer.","Warm and cozy over here.","Everything's under control. Mostly."],
-  m2:["Getting a little toasty in here…","Something's starting to bubble.","Could you give me a stir soon?"],
-  m3:["Hot hot hot! Help me out?","I'm sweating here. Hold a bar?","My lid won't stay down!"],
-  m4:["I'M BOILING OVER!","Turn down the heat, please!!","Everything is on fire and so am I!"],
-  sl:["Zzz… burners are off.","Shh, I'm on vacation."]
+  m0:["All done here. I'm just chilling.","Not a single bubble. Bliss.","Cool as a cucumber soup.","Look at us. Totally on top of it.","Spotless stove. I could get used to this.","I'm so relaxed my lid is falling asleep.","Zero bubbles. Peak pot performance.","You did all that? I'm a proud pot.","Nothing to do but sit here and shine.","Clean kitchen, happy pot.","I'm basically on a spa day.","This is what peak simmer looks like."],
+  m1:["Just a gentle simmer.","Warm and cozy over here.","Everything's under control. Mostly.","A little warmth never hurt anyone.","Just humming along nicely.","Low heat, good vibes.","A bubble here and there. No biggie.","I'm keeping things toasty for you.","Mostly calm. Like a Sunday soup.","Nothing a quick stir won't fix.","Steady as she simmers."],
+  m2:["Getting a little toasty in here…","Something's starting to bubble.","Could you give me a stir soon?","My lid's doing a little dance. Not a good one.","I can feel the heat creeping up.","Don't panic, but maybe peek at me?","A few pots are getting chatty.","Stir me before I start gossiping.","Things are getting a little saucy.","Medium heat. Medium worry.","I'd like to stay a simmer, not a boil."],
+  m3:["Hot hot hot! Help me out?","I'm sweating here. Hold a bar?","My lid won't stay down!","Is it hot in here or is it just me? It's me.","My handles are getting sweaty!","Code red-ish! Pick one, any one!","I'm rattling like a tambourine!","One task, please. Just one. I beg.","Steam's coming out of places I didn't know I had.","I'm this close to boiling over!","Help a pot out?"],
+  m4:["I'M BOILING OVER!","Turn down the heat, please!!","Everything is on fire and so am I!","MAYDAY! MAYDAY! THE STOVE IS ANGRY!","This is fine. Everything is fine. (It's not fine.)","I've become soup lava!","Somebody call the fire department!","Hold a bar! Any bar! Please!","My lid has left the building!","I'm a volcano now. Congrats.","EVERYTHING IS BUBBLING AT ONCE!"],
+  sl:["Zzz… burners are off.","Shh, I'm on vacation.","Dreaming of a calm kitchen…","Mmm… five more minutes…","On a break. Clocks are frozen.","Vacation mode. Wake me when you're back.","Zzz… even pots need rest.","Burners off. Feet up.","Snoozing on the back burner."]
 };
 /* how much one task is weighing on him: 0 = fine, 1 = boiling over (guessed numbers) */
 function potWeight(t){
@@ -630,8 +630,8 @@ function potLevel(){
 }
 function markActive(){const k=dayKey(Date.now()),d=cfg.days||[];if(!d.includes(k))cfg={...cfg,days:[...d,k]}}
 const POT_EXTRA={
-  dusty:["Is anyone there? I'm collecting dust.","Achoo! It's been a while.","Finish one thing and I'll shake off this dust."],
-  shiny:["We're on a roll! Look at me sparkle.","Ten days in two weeks? I'm glowing.","Chef's kiss. Keep it up."]
+  dusty:["Is anyone there? I'm collecting dust.","Achoo! It's been a while.","Finish one thing and I'll shake off this dust.","I've been sitting so long I grew a cobweb.","Hello? Is this thing on?","Dust bunnies are moving in. Help.","I forgot what a stove feels like.","Just one tiny task and I'll sparkle again.","*blows dust off lid* Oh hey!"],
+  shiny:["We're on a roll! Look at me sparkle.","Ten days in two weeks? I'm glowing.","Chef's kiss. Keep it up.","Look at me shine! That's all you.","Gleaming like a brand new pot.","You're on fire. The good kind.","Consistency looks good on us.","I'm so shiny I can see my reflection.","Keep this up and I'll need sunglasses."]
 };
 const potName=()=>cfg.potName||'Pot buddy';
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='potName')e.target.blur()});
@@ -653,14 +653,14 @@ function pot(){
 }
 /* ---------- greeting when you open the app ---------- */
 const GREET={
-  m0:["{hi}! Nothing on the stove needs you. Put your feet up.","{hi}! Every pot is behaving. I'm so proud.","{hi}! Cool, calm and collected. That's us.","{hi}! Not a bubble in sight. Tea?"],
-  m1:["{hi}! Just a gentle simmer today.","{hi}! A couple of pots are warming up, nothing scary.","{hi}! Smells nice in here. Keep it low and slow.","{hi}! All cozy. Maybe give something a stir later."],
-  m2:["{hi}! A few things are starting to bubble.","{hi}! I could use a stir or two soon.","{hi}! Getting toasty. Let's knock one out?","{hi}! Lid's starting to rattle a little."],
-  m3:["{hi}… it's getting steamy in here. Help?","Oh good, you're here! Things are boiling.","{hi}! I'm sweating. Pick one and hold it down?","You're back! Quick, grab a pot holder."],
-  m4:["THANK GOODNESS you're here! Everything is boiling over!","{hi}!! The smoke alarm is warming up!","Help! I'm spilling everywhere! Any one task will do!","SOS! Pots on fire! Start with the red ones!"],
-  sl:["Zzz… oh, {hi}. Burners are still off. Enjoy the break.","{hi}! Still on vacation mode. No rush."],
-  empty:["{hi}! I'm {name}. Add a task and I'll keep an eye on it.","{hi}! Empty stove. Turn the knob and let's cook."],
-  dusty:["{hi}! I missed you! I've been gathering dust.","Oh, you're back! *cough* Let's dust me off with one quick task.","{hi}, stranger! Shall we cook something?"]
+  m0:["{hi}! Nothing on the stove needs you. Put your feet up.","{hi}! Every pot is behaving. I'm so proud.","{hi}! Cool, calm and collected. That's us.","{hi}! Not a bubble in sight. Tea?","{hi}! The kitchen is spotless. Treat yourself.","{hi}! Nothing's bubbling. Zero stress today.","{hi}! You left me a calm stove. Thank you!","{hi}! All quiet on the cooktop.","{hi}! Clean slate, cool pot. Let's keep it that way.","{hi}! I've been chilling all day. It's great."],
+  m1:["{hi}! Just a gentle simmer today.","{hi}! A couple of pots are warming up, nothing scary.","{hi}! Smells nice in here. Keep it low and slow.","{hi}! All cozy. Maybe give something a stir later.","{hi}! Things are warm but under control.","{hi}! A pot or two could use you later.","{hi}! Nice and toasty in here.","{hi}! Low and slow, just how I like it.","{hi}! Nothing urgent. Maybe a little stir?","{hi}! Just a light simmer going on."],
+  m2:["{hi}! A few things are starting to bubble.","{hi}! I could use a stir or two soon.","{hi}! Getting toasty. Let's knock one out?","{hi}! Lid's starting to rattle a little.","{hi}! A few lids are starting to wiggle.","{hi}! Some pots are getting warmer than I'd like.","{hi}! Got a minute? Something wants a stir.","{hi}! Heads up, things are heating up.","{hi}! It's getting bubbly in here.","{hi}! Let's catch these before they boil."],
+  m3:["{hi}… it's getting steamy in here. Help?","Oh good, you're here! Things are boiling.","{hi}! I'm sweating. Pick one and hold it down?","You're back! Quick, grab a pot holder.","{hi}! Quick, a few things are boiling!","Phew, you're here! It's getting hot!","{hi}! I've been sweating since you left.","{hi}! Grab a spoon, things are spilling!","You made it! Help me cool off?","{hi}! The stove needs you, like, now-ish."],
+  m4:["THANK GOODNESS you're here! Everything is boiling over!","{hi}!! The smoke alarm is warming up!","Help! I'm spilling everywhere! Any one task will do!","SOS! Pots on fire! Start with the red ones!","FINALLY! The whole kitchen is on fire!","{hi}!! I can't see through the steam!","IT'S CHAOS IN HERE! Start anywhere!","Oh thank goodness! Every pot is boiling over!","{hi}! I'm melting! Help!","EMERGENCY! Just do one thing and I'll calm down!"],
+  sl:["Zzz… oh, {hi}. Burners are still off. Enjoy the break.","{hi}! Still on vacation mode. No rush.","{hi}… *yawn* still on break.","Zzz… {hi}. Clocks are still paused.","{hi}! Burners are off. Enjoy it.","Mmm, {hi}. Still napping on the back burner."],
+  empty:["{hi}! I'm {name}. Add a task and I'll keep an eye on it.","{hi}! Empty stove. Turn the knob and let's cook.","{hi}! Got any chores for me to watch?","{hi}! No tasks yet. Want some ideas?","{hi}! I'm ready when you are. Add something!","{hi}! This stove is begging for a pot."],
+  dusty:["{hi}! I missed you! I've been gathering dust.","Oh, you're back! *cough* Let's dust me off with one quick task.","{hi}, stranger! Shall we cook something?","{hi}! Long time no see! *cough cough*","{hi}! I saved you a seat. It's dusty now.","There you are! I was getting lonely.","{hi}! Let's get the burners going again."]
 };
 function greet(){
   const el=$('pot'),s=$('potSay');if(!el||el.hidden||cfg.pot===false)return;
